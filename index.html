@@ -12,65 +12,72 @@
     }
   });
 </script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
-</script><script data-bard-client-injected="true">(function(){'use strict';var k=typeof Object.defineProperties=="function"?Object.defineProperty:function(a,b,d){if(a==Array.prototype||a==Object.prototype)return a;a[b]=d.value;return a};function m(a){a=["object"==typeof globalThis&&globalThis,a,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var b=0;b<a.length;++b){var d=a[b];if(d&&d.Math==Math)return d}throw Error("Cannot find global object");}var q=m(this);
-function r(a,b){if(b)a:{var d=q;a=a.split(".");for(var c=0;c<a.length-1;c++){var e=a[c];if(!(e in d))break a;d=d[e]}a=a[a.length-1];c=d[a];b=b(c);b!=c&&b!=null&&k(d,a,{configurable:!0,writable:!0,value:b})}}function t(a){function b(c){return a.next(c)}function d(c){return a.throw(c)}return new Promise(function(c,e){function f(g){g.done?c(g.value):Promise.resolve(g.value).then(b,d).then(f,e)}f(a.next())})}function u(a){return t(a())}
-r("Object.values",function(a){return a?a:function(b){var d=[],c;for(c in b)Object.prototype.hasOwnProperty.call(b,c)&&d.push(b[c]);return d}});r("Array.prototype.includes",function(a){return a?a:function(b,d){var c=this;c instanceof String&&(c=String(c));var e=c.length;d=d||0;for(d<0&&(d=Math.max(d+e,0));d<e;d++){var f=c[d];if(f===b||Object.is(f,b))return!0}return!1}});/*
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
 
- MIT License
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
 
- Copyright (c) 2017-2023 W.Y.
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
 
- Permission is hereby granted, free of charge, to any person obtaining a copy
- of this software and associated documentation files (the "Software"), to deal
- in the Software without restriction, including without limitation the rights
- to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
- copies of the Software, and to permit persons to whom the Software is
- furnished to do so, subject to the following conditions:
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
 
- The above copyright notice and this permission notice shall be included in
- all copies or substantial portions of the Software.
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
 
- THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
- OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
- SOFTWARE.
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
 
-*/
-function v(a,b){var d=a.style;b.backgroundColor&&(d.backgroundColor=b.backgroundColor);b.width&&(d.width=`${b.width}px`);b.height&&(d.height=`${b.height}px`);var c=b.style;c!=null&&Object.keys(c).forEach(e=>{d[e]=c[e]})};var aa=(()=>{var a=0;return()=>{a+=1;return`u${`0000${(Math.random()*1679616<<0).toString(36)}`.slice(-4)}${a}`}})();function w(a){var b=[];for(let d=0,c=a.length;d<c;d++)b.push(a[d]);return b}let y=null;function z(a={}){return y?y:a.u?y=a.u:y=w(window.getComputedStyle(document.documentElement))}function A(a,b){return(a=(a.ownerDocument.defaultView||window).getComputedStyle(a).getPropertyValue(b))?parseFloat(a.replace("px","")):0}
-function B(a,b={}){var d;if(!(d=b.width)){d=A(a,"border-left-width");var c=A(a,"border-right-width");d=a.clientWidth+d+c}(b=b.height)||(b=A(a,"border-top-width"),c=A(a,"border-bottom-width"),b=a.clientHeight+b+c);return{width:d,height:b}}function C(a){return new Promise((b,d)=>{var c=new Image;c.onload=()=>{c.decode().then(()=>{requestAnimationFrame(()=>b(c))})};c.onerror=d;c.crossOrigin="anonymous";c.decoding="async";c.src=a})}
-function ba(a){return u(function*(){return Promise.resolve().then(()=>(new XMLSerializer).serializeToString(a)).then(encodeURIComponent).then(b=>`data:image/svg+xml;charset=utf-8,${b}`)})}
-function ca(a,b,d){return u(function*(){var c=document.createElementNS("http://www.w3.org/2000/svg","svg"),e=document.createElementNS("http://www.w3.org/2000/svg","foreignObject");c.setAttribute("width",`${b}`);c.setAttribute("height",`${d}`);c.setAttribute("viewBox",`0 0 ${b} ${d}`);e.setAttribute("width","100%");e.setAttribute("height","100%");e.setAttribute("x","0");e.setAttribute("y","0");e.setAttribute("externalResourcesRequired","true");c.appendChild(e);e.appendChild(a);return ba(c)})}
-var D=(a,b)=>{if(a instanceof b)return!0;a=Object.getPrototypeOf(a);return a===null?!1:a.constructor.name===b.name||D(a,b)};function da(a,b){return z(b).map(d=>{var c=a.getPropertyValue(d),e=a.getPropertyPriority(d);return`${d}: ${c}${e?" !important":""};`}).join(" ")}
-function E(a,b,d,c){a=window.getComputedStyle(a,d);var e=a.getPropertyValue("content");if(e!==""&&e!=="none"){var f=aa();try{b.className=`${b.className} ${f}`}catch(h){return}e=document.createElement("style");var g=e.appendChild;d=`.${f}:${d}`;a.cssText?(c=a.getPropertyValue("content"),c=`${a.cssText} content: '${c.replace(/'|"/g,"")}';`):c=da(a,c);g.call(e,document.createTextNode(`${d}{${c}}`));b.appendChild(e)}};function F(a){return a.search(/^(data:)/)!==-1}function G(a,b,d){return u(function*(){var c=yield fetch(a,b);if(c.status===404)throw Error(`Resource "${c.url}" not found`);var e=yield c.blob();return new Promise((f,g)=>{var h=new FileReader;h.onerror=g;h.onloadend=()=>{try{f(d({v:c,result:h.result}))}catch(l){g(l)}};h.readAsDataURL(e)})})}const H={};function ea(a,b,d){var c=a.replace(/\?.*/,"");d&&(c=a);/ttf|otf|eot|woff2?/i.test(c)&&(c=c.replace(/.*\//,""));return b?`[${b}]${c}`:c}
-function I(a,b,d){return u(function*(){var c=ea(a,b,d.F);if(H[c]!=null)return H[c];d.B&&(a+=(/\?/.test(a)?"&":"?")+(new Date).getTime());try{let f=yield G(a,d.l,({v:g,result:h})=>{b||(b=g.headers.get("Content-Type")||"");return h.split(/,/)[1]});var e=`data:${b};base64,${f}`}catch(f){e=d.o||""}return H[c]=e})};const J={R:"application/font-woff",S:"application/font-woff",O:"application/font-truetype",C:"application/vnd.ms-fontobject",J:"image/png",H:"image/jpeg",G:"image/jpeg",D:"image/gif",N:"image/tiff",M:"image/svg+xml",P:"image/webp"};function K(a){return(a=/\.([^./]*?)$/g.exec(a))?a[1]:""};function fa(a){return u(function*(){var b=a.toDataURL();return b==="data:,"?a.cloneNode(!1):C(b)})}function ha(a,b){return u(function*(){if(a.currentSrc){var d=document.createElement("canvas");let c=d.getContext("2d");d.width=a.clientWidth;d.height=a.clientHeight;c==null||c.drawImage(a,0,0,d.width,d.height);d=d.toDataURL();return C(d)}d=a.poster;d=yield I(d,J[K(d).toLowerCase()]||"",b);return C(d)})}
-function ia(a,b){return u(function*(){try{let d;if(a==null?0:(d=a.contentDocument)==null?0:d.body)return yield L(a.contentDocument.body,b,!0)}catch(d){}return a.cloneNode(!1)})}function ja(a,b){return u(function*(){return D(a,HTMLCanvasElement)?fa(a):D(a,HTMLVideoElement)?ha(a,b):D(a,HTMLIFrameElement)?ia(a,b):a.cloneNode(a.tagName!=null&&a.tagName.toUpperCase()==="SVG")})}
-function ka(a,b,d){return u(function*(){if(b.tagName!=null&&b.tagName.toUpperCase()==="SVG")return b;var c=[];if(a.tagName!=null&&a.tagName.toUpperCase()==="SLOT"&&a.assignedNodes)c=w(a.assignedNodes());else{let e;if(D(a,HTMLIFrameElement)&&((e=a.contentDocument)==null?0:e.body))c=w(a.contentDocument.body.childNodes);else{let f;c=w(((f=a.shadowRoot)!=null?f:a).childNodes)}}if(c.length===0||D(a,HTMLVideoElement))return b;yield c.reduce((e,f)=>e.then(()=>L(f,d)).then(g=>{g&&b.appendChild(g)}),Promise.resolve());
-return b})}function la(a,b,d){var c=b.style;if(c){var e=window.getComputedStyle(a);e.cssText?(c.cssText=e.cssText,c.transformOrigin=e.transformOrigin):z(d).forEach(f=>{var g=e.getPropertyValue(f);f==="font-size"&&g.endsWith("px")&&(g=`${Math.floor(parseFloat(g.substring(0,g.length-2)))-.1}px`);D(a,HTMLIFrameElement)&&f==="display"&&g==="inline"&&(g="block");f==="d"&&b.getAttribute("d")&&(g=`path(${b.getAttribute("d")})`);c.setProperty(f,g,e.getPropertyPriority(f))})}}
-function ma(a,b){D(a,HTMLSelectElement)&&(b=Array.from(b.children).find(d=>a.value===d.getAttribute("value")))&&b.setAttribute("selected","")}
-function na(a,b){return u(function*(){var d=a.querySelectorAll?a.querySelectorAll("use"):[];if(d.length===0)return a;var c={};for(var e=0;e<d.length;e++){var f=d[e].getAttribute("xlink:href");if(f){let g=document.querySelector(f);a.querySelector(f)||!g||c[f]||(c[f]=yield L(g,b,!0))}}d=Object.values(c);if(d.length){c=document.createElementNS("http://www.w3.org/1999/xhtml","svg");c.setAttribute("xmlns","http://www.w3.org/1999/xhtml");c.style.position="absolute";c.style.width="0";c.style.height="0";
-c.style.overflow="hidden";c.style.display="none";e=document.createElementNS("http://www.w3.org/1999/xhtml","defs");c.appendChild(e);for(f=0;f<d.length;f++)e.appendChild(d[f]);a.appendChild(c)}return a})}
-function L(a,b,d){return u(function*(){return d||!b.filter||b.filter(a)?Promise.resolve(a).then(c=>ja(c,b)).then(c=>ka(a,c,b)).then(c=>{D(c,Element)&&(la(a,c,b),E(a,c,":before",b),E(a,c,":after",b),D(a,HTMLTextAreaElement)&&(c.textContent=a.value),D(a,HTMLInputElement)&&c.setAttribute("value",a.value),ma(a,c));return c}).then(c=>na(c,b)):null})};const M=/url\((['"]?)([^'"]+?)\1\)/g,oa=/url\([^)]+\)\s*format\((["']?)([^"']+)\1\)/g,pa=/src:\s*(?:url\([^)]+\)\s*format\([^)]+\)[,;]\s*)+/g;function qa(a){var b=[];a.replace(M,(d,c,e)=>{b.push(e);return d});return b.filter(d=>!F(d))}
-function ra(a,b,d,c){return u(function*(){try{let e=d?(new URL(b,d||void 0)).toString():b,f;f=yield I(e,J[K(b).toLowerCase()]||"",c);return a.replace(new RegExp(`(url\\(['"]?)(${b.replace(/([.*+?^${}()|\[\]\/\\])/g,"\\$1")})(['"]?\\))`,"g"),`$1${f}$3`)}catch(e){}return a})}function sa(a,{K:b}){return b?a.replace(pa,d=>{for(;;){let [c,,e]=oa.exec(d)||[];if(!e)return"";if(e===b)return`src: ${c};`}}):a}
-function N(a,b,d){return u(function*(){if(a.search(M)===-1)return a;var c=sa(a,d);return qa(c).reduce((e,f)=>e.then(g=>ra(g,f,b,d)),Promise.resolve(c))})};function O(a,b,d){return u(function*(){var c,e=(c=b.style)==null?void 0:c.getPropertyValue(a);return e?(c=yield N(e,null,d),b.style.setProperty(a,c,b.style.getPropertyPriority(a)),!0):!1})}function ta(a,b){return u(function*(){(yield O("background",a,b))||(yield O("background-image",a,b));(yield O("mask",a,b))||(yield O("-webkit-mask",a,b))||(yield O("mask-image",a,b))||(yield O("-webkit-mask-image",a,b))})}
-function ua(a,b){return u(function*(){var d=D(a,HTMLImageElement);if(d&&!F(a.src)||D(a,SVGImageElement)&&!F(a.href.baseVal)){var c=d?a.src:a.href.baseVal,e=yield I(c,J[K(c).toLowerCase()]||"",b);yield new Promise((f,g)=>{a.onload=f;a.onerror=b.h?(...h)=>{try{f(b.h(...h))}catch(l){g(l)}}:g;a.decode&&(a.decode=f);a.loading==="lazy"&&(a.loading="eager");d?(a.srcset="",a.src=e):a.href.baseVal=e})}})}
-function va(a,b){return u(function*(){var d=w(a.childNodes).map(c=>P(c,b));yield Promise.all(d).then(()=>a)})}function P(a,b){return u(function*(){D(a,Element)&&(yield ta(a,b),yield ua(a,b),yield va(a,b))})};const Q={};function R(a){return u(function*(){var b=Q[a];if(b!=null)return b;b=yield(yield fetch(a)).text();b={url:a,cssText:b};return Q[a]=b})}function S(a,b){return u(function*(){var d=a.cssText,c=/url\(["']?([^"')]+)["']?\)/g,e=(d.match(/url\([^)]+\)/g)||[]).map(f=>u(function*(){var g=f.replace(c,"$1");g.startsWith("https://")||(g=(new URL(g,a.url)).href);return G(g,b.l,({result:h})=>{d=d.replace(f,`url(${h})`);return[f,h]})}));return Promise.all(e).then(()=>d)})}
-function T(a){if(a==null)return[];var b=[];a=a.replace(/(\/\*[\s\S]*?\*\/)/gi,"");for(var d=RegExp("((@.*?keyframes [\\s\\S]*?){([\\s\\S]*?}\\s*?)})","gi");;){var c=d.exec(a);if(c===null)break;b.push(c[0])}a=a.replace(d,"");d=/@import[\s\S]*?url\([^)]*\)[\s\S]*?;/gi;for(c=RegExp("((\\s*?(?:\\/\\*[\\s\\S]*?\\*\\/)?\\s*?@media[\\s\\S]*?){([\\s\\S]*?)}\\s*?})|(([\\s\\S]*?){([\\s\\S]*?)})","gi");;){let e=d.exec(a);if(e===null)if(e=c.exec(a),e===null)break;else d.lastIndex=c.lastIndex;else c.lastIndex=
-d.lastIndex;b.push(e[0])}return b}
-function wa(a,b){return u(function*(){var d=[],c=[];a.forEach(e=>{if("cssRules"in e)try{w(e.cssRules||[]).forEach((f,g)=>{if(f.type===CSSRule.IMPORT_RULE){let h=g+1;f=R(f.href).then(l=>S(l,b)).then(l=>T(l).forEach(p=>{try{e.insertRule(p,p.startsWith("@import")?h+=1:e.cssRules.length)}catch(x){}})).catch(()=>{});c.push(f)}})}catch(f){let g=a.find(h=>h.href==null)||document.styleSheets[0];e.href!=null&&c.push(R(e.href).then(h=>S(h,b)).then(h=>T(h).forEach(l=>{g.insertRule(l,g.cssRules.length)})).catch(()=>
-{}))}});return Promise.all(c).then(()=>{a.forEach(e=>{if("cssRules"in e)try{w(e.cssRules||[]).forEach(f=>{d.push(f)})}catch(f){}});return d})})}function xa(a){return a.filter(b=>b.type===CSSRule.FONT_FACE_RULE).filter(b=>b.style.getPropertyValue("src").search(M)!==-1)}function ya(a,b){return u(function*(){if(a.ownerDocument==null)throw Error("Provided element is not within a Document");var d=yield wa(w(a.ownerDocument.styleSheets),b);return xa(d)})}
-function za(a){function b(c){(c.style.fontFamily||getComputedStyle(c).fontFamily).split(",").forEach(e=>{d.add(e.trim().replace(/["']/g,""))});Array.from(c.children).forEach(e=>{e instanceof HTMLElement&&b(e)})}var d=new Set;b(a);return d}function Aa(a,b){return u(function*(){var d=yield ya(a,b),c=za(a);return(yield Promise.all(d.filter(e=>c.has(e.style.fontFamily.trim().replace(/["']/g,""))).map(e=>N(e.cssText,e.parentStyleSheet?e.parentStyleSheet.href:null,b)))).join("\n")})}
-function Ba(a,b){return u(function*(){var d=b.m!=null?b.m:b.A?null:yield Aa(a,b);if(d){let c=document.createElement("style");c.appendChild(document.createTextNode(d));a.firstChild?a.insertBefore(c,a.firstChild):a.appendChild(c)}})};function Ca(a,b={}){return u(function*(){var {width:d,height:c}=B(a,b),e=yield L(a,b,!0);yield Ba(e,b);yield P(e,b);v(e,b);return yield ca(e,d,c)})}
-function Da(a,b={}){return u(function*(){var {width:d,height:c}=B(a,b),e=yield Ca(a,b);e=yield C(e);var f=document.createElement("canvas"),g=f.getContext("2d"),h=b.I||window.devicePixelRatio||1,l=b.j||d,p=b.i||c;f.width=l*h;f.height=p*h;!b.L&&(f.width>16384||f.height>16384)&&(f.width>16384&&f.height>16384?f.width>f.height?(f.height*=16384/f.width,f.width=16384):(f.width*=16384/f.height,f.height=16384):f.width>16384?(f.height*=16384/f.width,f.width=16384):(f.width*=16384/f.height,f.height=16384));
-f.style.width=`${l}`;f.style.height=`${p}`;b.backgroundColor&&(g.fillStyle=b.backgroundColor,g.fillRect(0,0,f.width,f.height));g.drawImage(e,0,0,f.width,f.height);return f})}function Ea(a,b={}){return u(function*(){return(yield Da(a,b)).toDataURL()})};const Fa=["gemini.google.com","corp.google.com","proxy.googlers.com"];function V(a){a=Number(a.replace(/px$/,""));return Number.isFinite(a)?a:0}function W(){return document.body.querySelectorAll('[class*="animate"]').length>0}function X(a,b){var d=document.createElement("canvas");d.width=a;d.height=b;return d.toDataURL("image/png")}const Y=X(1,1);
-function Z(a,b){return u(function*(){var d=Math.max(b?b.width:a.offsetWidth,1),c=Math.max(b?b.height:a.offsetHeight,1),e=HTMLCanvasElement.prototype.toDataURL;b&&(HTMLCanvasElement.prototype.toDataURL=function(f,g){var h;if(h=this.isConnected&&a.contains(this)){{let n=this.getBoundingClientRect();if(n.width===0||n.height===0)h=!1;else if(window.getComputedStyle(this).position==="fixed")h=n.bottom>0&&n.top<b.height&&n.right>0&&n.left<b.width;else{h=a.getBoundingClientRect();var l=n.top-h.top,p=n.left-
-h.left,x=n.right-h.left;h=n.bottom-h.top>b.scrollTop&&l<b.scrollTop+b.height&&x>b.scrollLeft&&p<b.scrollLeft+b.width}}h=!h}return h?"data:,":e.call(this,f,g)});try{let f=window.getComputedStyle(a),g=b?`${V(f.marginTop)-b.scrollTop}px`:void 0,h=b?`${V(f.marginLeft)-b.scrollLeft}px`:void 0,l=`${Math.max(a.offsetWidth,d)}px`,p,x=`${Math.max(a.offsetHeight,c+((p=b==null?void 0:b.scrollTop)!=null?p:0))}px`;return yield Ea(a,Object.assign({},{width:d,height:c,j:d,i:c},b?{style:{width:l,height:x,marginTop:g,
-marginLeft:h,marginBlockStart:g,marginInlineStart:h}}:{},{A:!0,filter:n=>{if(n.tagName==="IMG"){let U=n.getAttribute("src");if(!U||U.trim()===""||n.style.display==="none")return!1}return!0},o:Y,h:()=>Y}))}catch(f){return X(d,c)}finally{HTMLCanvasElement.prototype.toDataURL=e}})}
-function Ga(){return u(function*(){var a=document.body.offsetWidth,b=document.body.offsetHeight,d=document.body.cloneNode(!0);d.querySelectorAll('[class*="animate"]').forEach(c=>{c.classList.remove(...Array.from(c.classList).filter(e=>e.startsWith("animate")))});d.style.width=`${a}px`;d.style.height=`${b}px`;return d})}
-function Ha(a){return u(function*(){var b={width:window.innerWidth||document.documentElement.clientWidth||document.body.offsetWidth,height:window.innerHeight||document.documentElement.clientHeight||document.body.offsetHeight,scrollTop:window.scrollY||document.documentElement.scrollTop||document.body.scrollTop||0,scrollLeft:window.scrollX||document.documentElement.scrollLeft||document.body.scrollLeft||0},d=document.body;if(W()){let c=yield Ga();d=c;document.body.appendChild(c)}b=yield Z(d,b);W()&&
-document.body.removeChild(d);window.parent.postMessage({type:"SEND_SCREENSHOT",image:b,topOffset:0},a.origin)})}function Ia(a){return u(function*(){var b={type:"SEND_SCREENSHOT_FOR_DATA_VISUALIZATION",image:yield Z(document.body),topOffset:0};window.parent.postMessage(b,a.origin)})}window.addEventListener("message",a=>u(function*(){if(Fa.some(d=>a.origin.includes(d))){var b=a.data;b&&(b.type==="MAKE_SCREENSHOT"&&(yield Ha(a)),b.type==="MAKE_SCREENSHOT_FOR_DATA_VISUALIZATION"&&(yield Ia(a)))}}));
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
 })();</script><script data-bard-client-injected="true">
 let realOriginalGetUserMedia = null;
 if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
@@ -939,7 +946,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       border-radius: var(--card-radius, 7px);
       box-shadow: 0 2px 5px rgba(0, 0, 0, 0.36), 0 0 0 1px rgba(0, 0, 0, 0.22);
       transition: top 0.16s ease-out, transform 0.16s ease-out, box-shadow 0.16s ease-out;
-      will-change: top, transform;
       cursor: grab;
       overflow: hidden;
       background: #ffffff;
@@ -1517,13 +1523,13 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     <!-- SLIM TOP BAR (Read-Only Difficulty, Score, Moves, Timer, Sound & Fullscreen Icons) -->
     <header id="top-bar">
       <div class="top-left">
-        <span id="label-diff" class="diff-badge">Hard · 4 Suits</span>
+        <span id="label-diff" class="diff-badge">Easy · 1 Suit</span>
       </div>
 
       <div class="top-right">
         <span id="label-score" class="stat-item">Score: 500</span>
         <span id="label-moves" class="stat-item">Moves: 0</span>
-        <span id="label-timer" class="stat-item">00:23</span>
+        <span id="label-timer" class="stat-item">01:18</span>
 
         <button id="btn-sound" class="icon-btn" title="Toggle Sound" aria-label="Toggle Sound">
           <svg id="icon-sound-on" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#a7f3c5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -1551,10 +1557,230 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
     <!-- PLAYFIELD -->
     <main id="playfield">
-      <div id="tableau"></div>
+      <div id="tableau"><div class="column" data-col="0" style="width: 89px;"><div class="column-slot" data-col="0" style="height: 125px;"></div><div class="card face-down" data-col="0" data-index="0" data-id="55" style="top: 0px; z-index: 2;"><div class="card-back-inner"></div></div><div class="card face-down" data-col="0" data-index="1" data-id="63" style="top: 14px; z-index: 3;"><div class="card-back-inner"></div></div><div class="card face-down" data-col="0" data-index="2" data-id="74" style="top: 28px; z-index: 4;"><div class="card-back-inner"></div></div><div class="card face-down" data-col="0" data-index="3" data-id="68" style="top: 42px; z-index: 5;"><div class="card-back-inner"></div></div><div class="card face-down" data-col="0" data-index="4" data-id="54" style="top: 56px; z-index: 6;"><div class="card-back-inner"></div></div><div class="card face-up black locked" data-col="0" data-index="5" data-id="97" style="top: 70px; z-index: 7;">
+          <div class="card-header-strip">
+            <span class="card-rank">6</span>
+            <svg class="card-mini-suit" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg>
+          </div>
+          <div class="card-center"><svg class="pip " style="left:27%;top:17%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip " style="left:73%;top:17%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip " style="left:27%;top:50%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip " style="left:73%;top:50%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip flip" style="left:27%;top:83%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip flip" style="left:73%;top:83%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg></div>
+          <div class="card-footer-strip">
+            <span class="card-rank">6</span>
+            <svg class="card-mini-suit" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg>
+          </div>
+        </div><div class="card face-up black" data-col="0" data-index="6" data-id="73" style="top: 102px; z-index: 8;">
+          <div class="card-header-strip">
+            <span class="card-rank">8</span>
+            <svg class="card-mini-suit" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg>
+          </div>
+          <div class="card-center"><svg class="pip " style="left:27%;top:16%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip " style="left:73%;top:16%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip " style="left:50%;top:33%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip " style="left:27%;top:50%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip " style="left:73%;top:50%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip flip" style="left:50%;top:67%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip flip" style="left:27%;top:84%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip flip" style="left:73%;top:84%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg></div>
+          <div class="card-footer-strip">
+            <span class="card-rank">8</span>
+            <svg class="card-mini-suit" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg>
+          </div>
+        </div></div><div class="column" data-col="1" style="width: 89px;"><div class="column-slot" data-col="1" style="height: 125px;"></div><div class="card face-down" data-col="1" data-index="0" data-id="79" style="top: 0px; z-index: 2;"><div class="card-back-inner"></div></div><div class="card face-down" data-col="1" data-index="1" data-id="65" style="top: 14px; z-index: 3;"><div class="card-back-inner"></div></div><div class="card face-down" data-col="1" data-index="2" data-id="22" style="top: 28px; z-index: 4;"><div class="card-back-inner"></div></div><div class="card face-down" data-col="1" data-index="3" data-id="33" style="top: 42px; z-index: 5;"><div class="card-back-inner"></div></div><div class="card face-down" data-col="1" data-index="4" data-id="50" style="top: 56px; z-index: 6;"><div class="card-back-inner"></div></div><div class="card face-up black locked" data-col="1" data-index="5" data-id="1" style="top: 70px; z-index: 7;">
+          <div class="card-header-strip">
+            <span class="card-rank">A</span>
+            <svg class="card-mini-suit" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg>
+          </div>
+          <div class="card-center">
+          <svg class="pip ace-pip" viewBox="0 0 100 100" aria-hidden="true">
+            <defs>
+              <radialGradient id="spade-g" cx="50%" cy="38%" r="58%">
+                <stop offset="0%" stop-color="#3f3f46"></stop>
+                <stop offset="55%" stop-color="#18181b"></stop>
+                <stop offset="100%" stop-color="#050507"></stop>
+              </radialGradient>
+              <linearGradient id="spade-gold" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fef08a"></stop>
+                <stop offset="50%" stop-color="#d97706"></stop>
+                <stop offset="100%" stop-color="#fde047"></stop>
+              </linearGradient>
+            </defs>
+            <circle cx="50" cy="54" r="44" fill="none" stroke="url(#spade-gold)" stroke-width="1.3" stroke-dasharray="3 2.5" opacity="0.65"></circle>
+            <path d="M50 5 C50 5 10 43 10 63 C10 77 21 85 33 85 C40 85 45 81 47 76 C46 85 42 91 34 95 L66 95 C58 91 54 85 53 76 C55 81 60 85 67 85 C79 85 90 77 90 63 C90 43 50 5 50 5 Z" fill="url(#spade-g)" stroke="url(#spade-gold)" stroke-width="2.4"></path>
+            <path d="M50 18 C50 18 22 45 22 60 C22 70 30 75 39 75 C44 75 48 72 50 67 C52 72 56 75 61 75 C70 75 78 70 78 60 C78 45 50 18 50 18 Z" fill="none" stroke="url(#spade-gold)" stroke-width="1.6" opacity="0.92"></path>
+            <path d="M50 32 L57 52 L50 64 L43 52 Z" fill="url(#spade-gold)" opacity="0.88"></path>
+            <circle cx="50" cy="52" r="3.2" fill="#18181b"></circle>
+          </svg>
+        </div>
+          <div class="card-footer-strip">
+            <span class="card-rank">A</span>
+            <svg class="card-mini-suit" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg>
+          </div>
+        </div><div class="card face-up black" data-col="1" data-index="6" data-id="59" style="top: 102px; z-index: 8;">
+          <div class="card-header-strip">
+            <span class="card-rank">7</span>
+            <svg class="card-mini-suit" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg>
+          </div>
+          <div class="card-center"><svg class="pip " style="left:27%;top:16%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip " style="left:73%;top:16%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip " style="left:50%;top:33%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip " style="left:27%;top:50%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip " style="left:73%;top:50%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip flip" style="left:27%;top:84%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip flip" style="left:73%;top:84%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg></div>
+          <div class="card-footer-strip">
+            <span class="card-rank">7</span>
+            <svg class="card-mini-suit" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg>
+          </div>
+        </div></div><div class="column" data-col="2" style="width: 89px;"><div class="column-slot" data-col="2" style="height: 125px;"></div><div class="card face-down" data-col="2" data-index="0" data-id="83" style="top: 0px; z-index: 2;"><div class="card-back-inner"></div></div><div class="card face-down" data-col="2" data-index="1" data-id="31" style="top: 14px; z-index: 3;"><div class="card-back-inner"></div></div><div class="card face-down" data-col="2" data-index="2" data-id="84" style="top: 28px; z-index: 4;"><div class="card-back-inner"></div></div><div class="card face-down" data-col="2" data-index="3" data-id="60" style="top: 42px; z-index: 5;"><div class="card-back-inner"></div></div><div class="card face-down" data-col="2" data-index="4" data-id="69" style="top: 56px; z-index: 6;"><div class="card-back-inner"></div></div><div class="card face-up black locked" data-col="2" data-index="5" data-id="21" style="top: 70px; z-index: 7;">
+          <div class="card-header-strip">
+            <span class="card-rank">8</span>
+            <svg class="card-mini-suit" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg>
+          </div>
+          <div class="card-center"><svg class="pip " style="left:27%;top:16%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip " style="left:73%;top:16%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip " style="left:50%;top:33%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip " style="left:27%;top:50%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip " style="left:73%;top:50%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip flip" style="left:50%;top:67%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip flip" style="left:27%;top:84%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip flip" style="left:73%;top:84%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg></div>
+          <div class="card-footer-strip">
+            <span class="card-rank">8</span>
+            <svg class="card-mini-suit" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg>
+          </div>
+        </div><div class="card face-up black" data-col="2" data-index="6" data-id="78" style="top: 102px; z-index: 8;">
+          <div class="card-header-strip">
+            <span class="card-rank">K</span>
+            <svg class="card-mini-suit" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg>
+          </div>
+          <div class="card-center"><div class="court-frame"><img data-court-key="13-spades" alt="K of spades" draggable="false" src="https://regimentalist.github.io/Hertas_Spider_Solitaire/assets/cards/spades_K.jpg"></div></div>
+          <div class="card-footer-strip">
+            <span class="card-rank">K</span>
+            <svg class="card-mini-suit" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg>
+          </div>
+        </div></div><div class="column" data-col="3" style="width: 89px;"><div class="column-slot" data-col="3" style="height: 125px;"></div><div class="card face-down" data-col="3" data-index="0" data-id="88" style="top: 0px; z-index: 2;"><div class="card-back-inner"></div></div><div class="card face-down" data-col="3" data-index="1" data-id="96" style="top: 14px; z-index: 3;"><div class="card-back-inner"></div></div><div class="card face-down" data-col="3" data-index="2" data-id="103" style="top: 28px; z-index: 4;"><div class="card-back-inner"></div></div><div class="card face-down" data-col="3" data-index="3" data-id="46" style="top: 42px; z-index: 5;"><div class="card-back-inner"></div></div><div class="card face-down" data-col="3" data-index="4" data-id="51" style="top: 56px; z-index: 6;"><div class="card-back-inner"></div></div><div class="card face-up black locked" data-col="3" data-index="5" data-id="52" style="top: 70px; z-index: 7;">
+          <div class="card-header-strip">
+            <span class="card-rank">K</span>
+            <svg class="card-mini-suit" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg>
+          </div>
+          <div class="card-center"><div class="court-frame"><img data-court-key="13-spades" alt="K of spades" draggable="false" src="https://regimentalist.github.io/Hertas_Spider_Solitaire/assets/cards/spades_K.jpg"></div></div>
+          <div class="card-footer-strip">
+            <span class="card-rank">K</span>
+            <svg class="card-mini-suit" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg>
+          </div>
+        </div><div class="card face-up black" data-col="3" data-index="6" data-id="42" style="top: 102px; z-index: 8;">
+          <div class="card-header-strip">
+            <span class="card-rank">3</span>
+            <svg class="card-mini-suit" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg>
+          </div>
+          <div class="card-center"><svg class="pip " style="left:50%;top:16%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip " style="left:50%;top:50%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip flip" style="left:50%;top:84%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg></div>
+          <div class="card-footer-strip">
+            <span class="card-rank">3</span>
+            <svg class="card-mini-suit" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg>
+          </div>
+        </div></div><div class="column" data-col="4" style="width: 89px;"><div class="column-slot" data-col="4" style="height: 125px;"></div><div class="card face-down" data-col="4" data-index="0" data-id="75" style="top: 0px; z-index: 2;"><div class="card-back-inner"></div></div><div class="card face-down" data-col="4" data-index="1" data-id="95" style="top: 14px; z-index: 3;"><div class="card-back-inner"></div></div><div class="card face-down" data-col="4" data-index="2" data-id="40" style="top: 28px; z-index: 4;"><div class="card-back-inner"></div></div><div class="card face-down" data-col="4" data-index="3" data-id="89" style="top: 42px; z-index: 5;"><div class="card-back-inner"></div></div><div class="card face-up black locked" data-col="4" data-index="4" data-id="61" style="top: 56px; z-index: 6;">
+          <div class="card-header-strip">
+            <span class="card-rank">9</span>
+            <svg class="card-mini-suit" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg>
+          </div>
+          <div class="card-center"><svg class="pip " style="left:27%;top:14%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip " style="left:73%;top:14%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip " style="left:27%;top:38%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip " style="left:73%;top:38%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip " style="left:50%;top:50%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip flip" style="left:27%;top:62%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip flip" style="left:73%;top:62%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip flip" style="left:27%;top:86%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip flip" style="left:73%;top:86%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg></div>
+          <div class="card-footer-strip">
+            <span class="card-rank">9</span>
+            <svg class="card-mini-suit" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg>
+          </div>
+        </div><div class="card face-up black" data-col="4" data-index="5" data-id="80" style="top: 88px; z-index: 7;">
+          <div class="card-header-strip">
+            <span class="card-rank">2</span>
+            <svg class="card-mini-suit" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg>
+          </div>
+          <div class="card-center"><svg class="pip " style="left:50%;top:18%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip flip" style="left:50%;top:82%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg></div>
+          <div class="card-footer-strip">
+            <span class="card-rank">2</span>
+            <svg class="card-mini-suit" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg>
+          </div>
+        </div></div><div class="column" data-col="5" style="width: 89px;"><div class="column-slot" data-col="5" style="height: 125px;"></div><div class="card face-down" data-col="5" data-index="0" data-id="81" style="top: 0px; z-index: 2;"><div class="card-back-inner"></div></div><div class="card face-down" data-col="5" data-index="1" data-id="92" style="top: 14px; z-index: 3;"><div class="card-back-inner"></div></div><div class="card face-down" data-col="5" data-index="2" data-id="71" style="top: 28px; z-index: 4;"><div class="card-back-inner"></div></div><div class="card face-down" data-col="5" data-index="3" data-id="36" style="top: 42px; z-index: 5;"><div class="card-back-inner"></div></div><div class="card face-up black locked" data-col="5" data-index="4" data-id="86" style="top: 56px; z-index: 6;">
+          <div class="card-header-strip">
+            <span class="card-rank">8</span>
+            <svg class="card-mini-suit" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg>
+          </div>
+          <div class="card-center"><svg class="pip " style="left:27%;top:16%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip " style="left:73%;top:16%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip " style="left:50%;top:33%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip " style="left:27%;top:50%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip " style="left:73%;top:50%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip flip" style="left:50%;top:67%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip flip" style="left:27%;top:84%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip flip" style="left:73%;top:84%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg></div>
+          <div class="card-footer-strip">
+            <span class="card-rank">8</span>
+            <svg class="card-mini-suit" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg>
+          </div>
+        </div><div class="card face-up black" data-col="5" data-index="5" data-id="11" style="top: 88px; z-index: 7;">
+          <div class="card-header-strip">
+            <span class="card-rank">J</span>
+            <svg class="card-mini-suit" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg>
+          </div>
+          <div class="card-center"><div class="court-frame"><img data-court-key="11-spades" alt="J of spades" draggable="false" src="https://regimentalist.github.io/Hertas_Spider_Solitaire/assets/cards/spades_J.jpg"></div></div>
+          <div class="card-footer-strip">
+            <span class="card-rank">J</span>
+            <svg class="card-mini-suit" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg>
+          </div>
+        </div></div><div class="column" data-col="6" style="width: 89px;"><div class="column-slot" data-col="6" style="height: 125px;"></div><div class="card face-down" data-col="6" data-index="0" data-id="27" style="top: 0px; z-index: 2;"><div class="card-back-inner"></div></div><div class="card face-down" data-col="6" data-index="1" data-id="13" style="top: 14px; z-index: 3;"><div class="card-back-inner"></div></div><div class="card face-down" data-col="6" data-index="2" data-id="10" style="top: 28px; z-index: 4;"><div class="card-back-inner"></div></div><div class="card face-down" data-col="6" data-index="3" data-id="93" style="top: 42px; z-index: 5;"><div class="card-back-inner"></div></div><div class="card face-up black locked" data-col="6" data-index="4" data-id="28" style="top: 56px; z-index: 6;">
+          <div class="card-header-strip">
+            <span class="card-rank">2</span>
+            <svg class="card-mini-suit" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg>
+          </div>
+          <div class="card-center"><svg class="pip " style="left:50%;top:18%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip flip" style="left:50%;top:82%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg></div>
+          <div class="card-footer-strip">
+            <span class="card-rank">2</span>
+            <svg class="card-mini-suit" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg>
+          </div>
+        </div><div class="card face-up black" data-col="6" data-index="5" data-id="5" style="top: 88px; z-index: 7;">
+          <div class="card-header-strip">
+            <span class="card-rank">5</span>
+            <svg class="card-mini-suit" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg>
+          </div>
+          <div class="card-center"><svg class="pip " style="left:27%;top:18%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip " style="left:73%;top:18%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip " style="left:50%;top:50%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip flip" style="left:27%;top:82%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip flip" style="left:73%;top:82%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg></div>
+          <div class="card-footer-strip">
+            <span class="card-rank">5</span>
+            <svg class="card-mini-suit" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg>
+          </div>
+        </div></div><div class="column" data-col="7" style="width: 89px;"><div class="column-slot" data-col="7" style="height: 125px;"></div><div class="card face-down" data-col="7" data-index="0" data-id="91" style="top: 0px; z-index: 2;"><div class="card-back-inner"></div></div><div class="card face-down" data-col="7" data-index="1" data-id="90" style="top: 14px; z-index: 3;"><div class="card-back-inner"></div></div><div class="card face-down" data-col="7" data-index="2" data-id="82" style="top: 28px; z-index: 4;"><div class="card-back-inner"></div></div><div class="card face-down" data-col="7" data-index="3" data-id="29" style="top: 42px; z-index: 5;"><div class="card-back-inner"></div></div><div class="card face-up black locked" data-col="7" data-index="4" data-id="57" style="top: 56px; z-index: 6;">
+          <div class="card-header-strip">
+            <span class="card-rank">5</span>
+            <svg class="card-mini-suit" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg>
+          </div>
+          <div class="card-center"><svg class="pip " style="left:27%;top:18%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip " style="left:73%;top:18%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip " style="left:50%;top:50%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip flip" style="left:27%;top:82%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip flip" style="left:73%;top:82%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg></div>
+          <div class="card-footer-strip">
+            <span class="card-rank">5</span>
+            <svg class="card-mini-suit" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg>
+          </div>
+        </div><div class="card face-up black" data-col="7" data-index="5" data-id="87" style="top: 88px; z-index: 7;">
+          <div class="card-header-strip">
+            <span class="card-rank">9</span>
+            <svg class="card-mini-suit" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg>
+          </div>
+          <div class="card-center"><svg class="pip " style="left:27%;top:14%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip " style="left:73%;top:14%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip " style="left:27%;top:38%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip " style="left:73%;top:38%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip " style="left:50%;top:50%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip flip" style="left:27%;top:62%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip flip" style="left:73%;top:62%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip flip" style="left:27%;top:86%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip flip" style="left:73%;top:86%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg></div>
+          <div class="card-footer-strip">
+            <span class="card-rank">9</span>
+            <svg class="card-mini-suit" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg>
+          </div>
+        </div></div><div class="column" data-col="8" style="width: 89px;"><div class="column-slot" data-col="8" style="height: 125px;"></div><div class="card face-down" data-col="8" data-index="0" data-id="9" style="top: 0px; z-index: 2;"><div class="card-back-inner"></div></div><div class="card face-down" data-col="8" data-index="1" data-id="64" style="top: 14px; z-index: 3;"><div class="card-back-inner"></div></div><div class="card face-down" data-col="8" data-index="2" data-id="32" style="top: 28px; z-index: 4;"><div class="card-back-inner"></div></div><div class="card face-down" data-col="8" data-index="3" data-id="66" style="top: 42px; z-index: 5;"><div class="card-back-inner"></div></div><div class="card face-up black locked" data-col="8" data-index="4" data-id="56" style="top: 56px; z-index: 6;">
+          <div class="card-header-strip">
+            <span class="card-rank">4</span>
+            <svg class="card-mini-suit" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg>
+          </div>
+          <div class="card-center"><svg class="pip " style="left:27%;top:18%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip " style="left:73%;top:18%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip flip" style="left:27%;top:82%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip flip" style="left:73%;top:82%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg></div>
+          <div class="card-footer-strip">
+            <span class="card-rank">4</span>
+            <svg class="card-mini-suit" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg>
+          </div>
+        </div><div class="card face-up black" data-col="8" data-index="5" data-id="20" style="top: 88px; z-index: 7;">
+          <div class="card-header-strip">
+            <span class="card-rank">7</span>
+            <svg class="card-mini-suit" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg>
+          </div>
+          <div class="card-center"><svg class="pip " style="left:27%;top:16%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip " style="left:73%;top:16%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip " style="left:50%;top:33%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip " style="left:27%;top:50%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip " style="left:73%;top:50%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip flip" style="left:27%;top:84%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip flip" style="left:73%;top:84%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg></div>
+          <div class="card-footer-strip">
+            <span class="card-rank">7</span>
+            <svg class="card-mini-suit" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg>
+          </div>
+        </div></div><div class="column" data-col="9" style="width: 89px;"><div class="column-slot" data-col="9" style="height: 125px;"></div><div class="card face-down" data-col="9" data-index="0" data-id="34" style="top: 0px; z-index: 2;"><div class="card-back-inner"></div></div><div class="card face-down" data-col="9" data-index="1" data-id="98" style="top: 14px; z-index: 3;"><div class="card-back-inner"></div></div><div class="card face-down" data-col="9" data-index="2" data-id="39" style="top: 28px; z-index: 4;"><div class="card-back-inner"></div></div><div class="card face-down" data-col="9" data-index="3" data-id="44" style="top: 42px; z-index: 5;"><div class="card-back-inner"></div></div><div class="card face-up black locked" data-col="9" data-index="4" data-id="48" style="top: 56px; z-index: 6;">
+          <div class="card-header-strip">
+            <span class="card-rank">9</span>
+            <svg class="card-mini-suit" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg>
+          </div>
+          <div class="card-center"><svg class="pip " style="left:27%;top:14%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip " style="left:73%;top:14%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip " style="left:27%;top:38%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip " style="left:73%;top:38%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip " style="left:50%;top:50%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip flip" style="left:27%;top:62%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip flip" style="left:73%;top:62%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip flip" style="left:27%;top:86%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip flip" style="left:73%;top:86%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg></div>
+          <div class="card-footer-strip">
+            <span class="card-rank">9</span>
+            <svg class="card-mini-suit" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg>
+          </div>
+        </div><div class="card face-up black" data-col="9" data-index="5" data-id="17" style="top: 88px; z-index: 7;">
+          <div class="card-header-strip">
+            <span class="card-rank">4</span>
+            <svg class="card-mini-suit" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg>
+          </div>
+          <div class="card-center"><svg class="pip " style="left:27%;top:18%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip " style="left:73%;top:18%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip flip" style="left:27%;top:82%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg><svg class="pip flip" style="left:73%;top:82%;" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg></div>
+          <div class="card-footer-strip">
+            <span class="card-rank">4</span>
+            <svg class="card-mini-suit" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8 C50 8 12 44 12 63 C12 76 22 83 33 83 C40 83 45 79 47 75 C46 84 42 90 36 94 L64 94 C58 90 54 84 53 75 C55 79 60 83 67 83 C78 83 88 76 88 63 C88 44 50 8 50 8 Z"></path></svg>
+          </div>
+        </div></div></div>
       <div id="bottom-zones">
-        <div id="completed-zone" aria-label="Completed Runs" style="width: 149px;"></div>
-        <div id="stock-zone" aria-label="Deal from Stock" title="Tap to deal 10 cards" style="width: 149px;"></div>
+        <div id="completed-zone" aria-label="Completed Runs" style="width: 89px;"></div>
+        <div id="stock-zone" aria-label="Deal from Stock" title="Tap to deal 10 cards" style="width: 125px;"><div class="stock-card" style="left: 0px; z-index: 1;"><div class="card-back-inner"></div></div><div class="stock-card" style="left: 12px; z-index: 2;"><div class="card-back-inner"></div></div><div class="stock-card" style="left: 24px; z-index: 3;"><div class="card-back-inner"></div></div><div class="stock-card" style="left: 36px; z-index: 4;"><div class="card-back-inner"></div></div></div>
       </div>
     </main>
 
@@ -1607,10 +1833,10 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     <canvas id="victory-canvas"></canvas>
 
     <!-- TOAST NOTIFICATION -->
-    <div id="toast" role="status" aria-live="polite"></div>
+    <div id="toast" role="status" aria-live="polite" class="show">Building GitHub Pages ZIP…</div>
 
     <!-- START NEW GAME MODAL (Suit Selection Only Here) -->
-    <div id="modal-new" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="new-modal-title">
+    <div id="modal-new" class="modal-backdrop open" role="dialog" aria-modal="true" aria-labelledby="new-modal-title">
       <div class="modal-card">
         <h2 id="new-modal-title" class="modal-title">Start New Game</h2>
         <p class="modal-sub">Select suit difficulty for a fresh deal</p>
@@ -1687,6 +1913,14 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       const LIVE_SITE_URL = "https://regimentalist.github.io/Hertas_Spider_Solitaire/";
       let builtInOption4DataUrl = "";
       const externalCourtAssets = new Map();
+      const failedCourtAssets = new Set();
+
+      function getBuiltInOption4CardBack() {
+        if (!builtInOption4DataUrl) {
+          builtInOption4DataUrl = renderMasterpieceOption4CardBack();
+        }
+        return builtInOption4DataUrl;
+      }
 
       function applyCardBackUrl(displayUrl) {
         const finalUrl = displayUrl || builtInOption4DataUrl;
@@ -1699,7 +1933,8 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         }
       }
 
-      // Automatically load external GitHub Pages assets (WebP first, with JPG/PNG and live URL fallbacks)
+      // Automatically load external GitHub Pages assets (WebP first, with JPG/PNG and live URL fallbacks).
+      // Heavy procedural canvas rendering is ONLY invoked if all external candidates fail.
       function probeExternalAssets() {
         const backCandidates = [
           './assets/card_back.webp',
@@ -1709,10 +1944,17 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           `${LIVE_SITE_URL}assets/card_back.jpg`
         ];
         (function tryBack(idx) {
-          if (idx >= backCandidates.length) return;
+          if (idx >= backCandidates.length) {
+            applyCardBackUrl(getBuiltInOption4CardBack());
+            return;
+          }
           const img = new Image();
           img.onload = () => {
-            if (img.naturalWidth > 0) applyCardBackUrl(backCandidates[idx]);
+            if (img.naturalWidth > 0) {
+              applyCardBackUrl(backCandidates[idx]);
+            } else {
+              tryBack(idx + 1);
+            }
           };
           img.onerror = () => tryBack(idx + 1);
           img.src = backCandidates[idx];
@@ -1735,14 +1977,28 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
               `${LIVE_SITE_URL}assets/cards/${suit}_${label}.jpg`
             ];
             (function tryCourt(idx) {
-              if (idx >= candidates.length) return;
+              if (idx >= candidates.length) {
+                failedCourtAssets.add(key);
+                const existing = document.querySelectorAll(`img[data-court-key="${key}"]`);
+                if (existing.length > 0) {
+                  const fallbackUrl = renderMasterpieceCourtCard(rank, suit);
+                  existing.forEach((el) => {
+                    el.src = fallbackUrl;
+                    el.style.opacity = '1';
+                  });
+                }
+                return;
+              }
               const img = new Image();
               img.onload = () => {
                 if (img.naturalWidth > 0) {
                   externalCourtAssets.set(key, candidates[idx]);
                   document.querySelectorAll(`img[data-court-key="${key}"]`).forEach((el) => {
                     el.src = candidates[idx];
+                    el.style.opacity = '1';
                   });
+                } else {
+                  tryCourt(idx + 1);
                 }
               };
               img.onerror = () => tryCourt(idx + 1);
@@ -3011,9 +3267,10 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         return c.toDataURL('image/jpeg', 0.94);
       }
 
-      // Render and apply the 900x1200 masterpiece card back once at startup
-      builtInOption4DataUrl = renderMasterpieceOption4CardBack();
-      applyCardBackUrl(builtInOption4DataUrl);
+      // Probe external WebP/JPG assets first; procedural canvas art only runs if external assets fail
+      if (EMBEDDED_CARD_BACK) {
+        applyCardBackUrl(EMBEDDED_CARD_BACK);
+      }
       probeExternalAssets();
 
       /* ========================================================================
@@ -4032,6 +4289,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         timerStarted: false,
         selected: null,      // { col, index }
         isAnimating: false,
+        animStartedAt: 0,
         isAutoFinishing: false,
         won: false
       };
@@ -4121,6 +4379,9 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
         stopTimer();
         clearHints();
+        cancelActiveDrag();
+        dragLayerEl.innerHTML = '';
+        animLayerEl.innerHTML = '';
         state.suitsCount = suitsCount;
         state.pendingSuitsCount = suitsCount;
         state.columns = Array.from({ length: 10 }, () => []);
@@ -4132,6 +4393,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         state.seconds = 0;
         state.selected = null;
         state.isAnimating = false;
+        state.animStartedAt = 0;
         state.isAutoFinishing = false;
         state.won = false;
 
@@ -4253,6 +4515,11 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       }
 
       function restoreSnapshot(snap) {
+        cancelActiveDrag();
+        dragLayerEl.innerHTML = '';
+        animLayerEl.innerHTML = '';
+        state.isAnimating = false;
+        state.animStartedAt = 0;
         state.columns = snap.columns.map(col => col.map(c => ({ ...c })));
         state.stock = snap.stock.map(batch => batch.map(c => ({ ...c })));
         state.completed = [...snap.completed];
@@ -4396,9 +4663,17 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           const img = document.createElement('img');
           const courtKey = `${card.rank}-${card.suit}`;
           img.dataset.courtKey = courtKey;
-          img.src = externalCourtAssets.get(courtKey) || renderMasterpieceCourtCard(card.rank, card.suit);
           img.alt = `${RANK_LABELS[card.rank]} of ${card.suit}`;
           img.draggable = false;
+          if (externalCourtAssets.has(courtKey)) {
+            img.src = externalCourtAssets.get(courtKey);
+          } else if (failedCourtAssets.has(courtKey)) {
+            img.src = renderMasterpieceCourtCard(card.rank, card.suit);
+          } else {
+            // Wait for external asset probe instead of triggering heavy canvas fallback
+            img.style.opacity = '0';
+            img.style.transition = 'opacity 0.14s ease';
+          }
           frame.appendChild(img);
           centerEl.appendChild(frame);
         } else {
@@ -4628,47 +4903,53 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         clearHints();
         state.selected = null;
         state.isAnimating = true;
+        state.animStartedAt = Date.now();
 
-        if (recordUndo) {
-          state.undoStack.push(snapshotState());
+        try {
+          if (recordUndo) {
+            state.undoStack.push(snapshotState());
+          }
+
+          if (animate) {
+            await flyCardsToColumn(fromCol, fromIdx, toCol, state.isAutoFinishing ? 150 : 230);
+          }
+
+          // Mutate state
+          const moved = state.columns[fromCol].splice(fromIdx);
+          state.columns[toCol].push(...moved);
+          state.moves++;
+          state.score = Math.max(0, state.score - 1);
+
+          // Flip newly exposed card
+          const srcCol = state.columns[fromCol];
+          let flipped = false;
+          if (srcCol.length > 0 && !srcCol[srcCol.length - 1].faceUp) {
+            srcCol[srcCol.length - 1].faceUp = true;
+            flipped = true;
+          }
+
+          Sound.place();
+          if (flipped) {
+            setTimeout(() => Sound.flip(), 60);
+          }
+
+          renderAll();
+
+          // Check for completed K-to-A run
+          await handlePossibleCompletedRuns();
+          return true;
+        } finally {
+          animLayerEl.innerHTML = '';
+          state.isAnimating = false;
+          state.animStartedAt = 0;
+          updateToolbarButtons();
         }
-
-        if (animate) {
-          await flyCardsToColumn(fromCol, fromIdx, toCol, state.isAutoFinishing ? 150 : 230);
-        }
-
-        // Mutate state
-        const moved = state.columns[fromCol].splice(fromIdx);
-        state.columns[toCol].push(...moved);
-        state.moves++;
-        state.score = Math.max(0, state.score - 1);
-
-        // Flip newly exposed card
-        const srcCol = state.columns[fromCol];
-        let flipped = false;
-        if (srcCol.length > 0 && !srcCol[srcCol.length - 1].faceUp) {
-          srcCol[srcCol.length - 1].faceUp = true;
-          flipped = true;
-        }
-
-        Sound.place();
-        if (flipped) {
-          setTimeout(() => Sound.flip(), 60);
-        }
-
-        renderAll();
-
-        // Check for completed K-to-A run
-        await handlePossibleCompletedRuns();
-
-        state.isAnimating = false;
-        updateToolbarButtons();
-        return true;
       }
 
       async function handlePossibleCompletedRuns() {
         for (let c = 0; c < 10; c++) {
           while (checkCompletedRunInColumn(c)) {
+            state.animStartedAt = Date.now();
             const suit = state.columns[c][state.columns[c].length - 13].suit;
             await animateCompletedRunSweep(c);
             state.columns[c].splice(state.columns[c].length - 13, 13);
@@ -4701,259 +4982,374 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
         startTimerIfNeeded();
         clearHints();
+        cancelActiveDrag();
         state.selected = null;
         state.isAnimating = true;
-        state.undoStack.push(snapshotState());
-
-        const batch = state.stock.pop();
-        const stockRect = stockZoneEl.getBoundingClientRect();
-        const startLeft = stockRect.right - layout.cardW;
-        const startTop = stockRect.top;
-
-        renderStock();
+        state.animStartedAt = Date.now();
 
         const clones = [];
-        for (let c = 0; c < 10; c++) {
-          const card = batch[c];
-          card.faceUp = true;
-          const colDiv = tableauEl.querySelector(`.column[data-col="${c}"]`);
-          const colRect = colDiv.getBoundingClientRect();
-          const destTop = colRect.top + getTargetDropTop(c, 0);
+        try {
+          state.undoStack.push(snapshotState());
 
-          const clone = createCardElement(card, c, state.columns[c].length);
-          clone.classList.add('anim-clone');
-          clone.style.left = `${startLeft}px`;
-          clone.style.top = `${startTop}px`;
-          clone.style.width = `${layout.cardW}px`;
-          clone.style.height = `${layout.cardH}px`;
-          clone.style.zIndex = 9000 + c;
-          animLayerEl.appendChild(clone);
+          const batch = state.stock.pop();
+          const stockRect = stockZoneEl.getBoundingClientRect();
+          const startLeft = stockRect.right - layout.cardW;
+          const startTop = stockRect.top;
 
-          clones.push({
-            clone,
-            dx: colRect.left - startLeft,
-            dy: destTop - startTop,
-            delay: c * 38
-          });
-          Sound.deal(c * 0.038);
-        }
+          renderStock();
 
-        animLayerEl.getBoundingClientRect();
-        requestAnimationFrame(() => {
-          for (const item of clones) {
-            item.clone.style.transition = `transform 230ms cubic-bezier(0.22, 1, 0.36, 1) ${item.delay}ms`;
-            item.clone.style.transform = `translate3d(${item.dx}px, ${item.dy}px, 0)`;
+          for (let c = 0; c < 10; c++) {
+            const card = batch[c];
+            card.faceUp = true;
+            const colDiv = tableauEl.querySelector(`.column[data-col="${c}"]`);
+            const colRect = colDiv.getBoundingClientRect();
+            const destTop = colRect.top + getTargetDropTop(c, 0);
+
+            const clone = createCardElement(card, c, state.columns[c].length);
+            clone.classList.add('anim-clone');
+            clone.style.left = `${startLeft}px`;
+            clone.style.top = `${startTop}px`;
+            clone.style.width = `${layout.cardW}px`;
+            clone.style.height = `${layout.cardH}px`;
+            clone.style.zIndex = 9000 + c;
+            animLayerEl.appendChild(clone);
+
+            clones.push({
+              clone,
+              dx: colRect.left - startLeft,
+              dy: destTop - startTop,
+              delay: c * 38
+            });
+            Sound.deal(c * 0.038);
           }
-        });
 
-        await new Promise(res => setTimeout(res, 230 + 9 * 38 + 30));
+          animLayerEl.getBoundingClientRect();
+          requestAnimationFrame(() => {
+            for (const item of clones) {
+              item.clone.style.transition = `transform 230ms cubic-bezier(0.22, 1, 0.36, 1) ${item.delay}ms`;
+              item.clone.style.transform = `translate3d(${item.dx}px, ${item.dy}px, 0)`;
+            }
+          });
 
-        for (const item of clones) item.clone.remove();
-        for (let c = 0; c < 10; c++) {
-          state.columns[c].push(batch[c]);
+          await new Promise(res => setTimeout(res, 230 + 9 * 38 + 30));
+
+          for (const item of clones) item.clone.remove();
+          for (let c = 0; c < 10; c++) {
+            state.columns[c].push(batch[c]);
+          }
+
+          renderAll();
+          await handlePossibleCompletedRuns();
+        } finally {
+          for (const item of clones) item.clone.remove();
+          animLayerEl.innerHTML = '';
+          state.isAnimating = false;
+          state.animStartedAt = 0;
+          updateToolbarButtons();
         }
-
-        renderAll();
-        await handlePossibleCompletedRuns();
-
-        state.isAnimating = false;
-        updateToolbarButtons();
       }
 
       /* ========================================================================
          DOUBLE-TAP BEST TARGET FINDER & SMART HINT
          ======================================================================== */
-      function findBestTargetForRun(fromCol, fromIdx) {
-        const movingHead = state.columns[fromCol][fromIdx];
-        let sameSuitTarget = -1;
-        let anySuitTarget = -1;
-        let emptyTarget = -1;
-
-        for (let c = 0; c < 10; c++) {
-          if (c === fromCol) continue;
-          const col = state.columns[c];
-          if (col.length === 0) {
-            if (emptyTarget === -1) emptyTarget = c;
-          } else {
-            const top = col[col.length - 1];
-            if (top.faceUp && top.rank === movingHead.rank + 1) {
-              if (top.suit === movingHead.suit && sameSuitTarget === -1) {
-                sameSuitTarget = c;
-              } else if (anySuitTarget === -1) {
-                anySuitTarget = c;
-              }
-            }
-          }
-        }
-
-        if (sameSuitTarget !== -1) return sameSuitTarget;
-        if (anySuitTarget !== -1) return anySuitTarget;
-        // Only auto-move into an empty column if we're actually uncovering a card beneath
-        if (emptyTarget !== -1 && fromIdx > 0) return emptyTarget;
-        return -1;
-      }
-
-      function findBestHintMove() {
-        let best = null;
-        let bestScore = -999;
-
-        for (let fromCol = 0; fromCol < 10; fromCol++) {
-          const col = state.columns[fromCol];
-          if (col.length === 0) continue;
-
-          // Find highest movable head of the bottom run
-          let runStart = col.length - 1;
-          while (runStart > 0 && isMovableRun(fromCol, runStart - 1)) {
-            runStart--;
-          }
-
-          const head = col[runStart];
-          const prevCard = runStart > 0 ? col[runStart - 1] : null;
-          const alreadySameSuitParent = prevCard && prevCard.faceUp && prevCard.suit === head.suit && prevCard.rank === head.rank + 1;
-
-          for (let toCol = 0; toCol < 10; toCol++) {
-            if (toCol === fromCol) continue;
-            const targetCol = state.columns[toCol];
-            if (!canDropOnColumn(head, toCol)) continue;
-
-            let moveScore = 0;
-            if (targetCol.length > 0) {
-              const targetTop = targetCol[targetCol.length - 1];
-              if (targetTop.suit === head.suit) {
-                moveScore += 100;
-              } else {
-                if (alreadySameSuitParent) continue;
-                moveScore += 30;
-              }
-              if (prevCard && !prevCard.faceUp) moveScore += 45;
-              if (runStart === 0) moveScore += 20;
-            } else {
-              // Empty column: useful only if uncovering something
-              if (runStart === 0) continue;
-              moveScore += (prevCard && !prevCard.faceUp) ? 40 : 12;
-            }
-
-            if (moveScore > bestScore) {
-              bestScore = moveScore;
-              best = { fromCol, fromIdx: runStart, toCol };
-            }
-          }
-        }
-        return best;
-      }
-
       function clearHints() {
         clearTimeout(hintTimer);
+        hintTimer = null;
         tableauEl.querySelectorAll('.hint-source, .hint-target').forEach(el => {
           el.classList.remove('hint-source', 'hint-target');
         });
         stockZoneEl.classList.remove('hint-stock');
       }
 
+      function findBestTargetForRun(fromCol, fromIdx) {
+        const head = state.columns[fromCol][fromIdx];
+        if (!head || !isMovableRun(fromCol, fromIdx)) return -1;
+
+        let bestCol = -1;
+        let bestScore = -1;
+
+        for (let c = 0; c < 10; c++) {
+          if (c === fromCol) continue;
+          if (!canDropOnColumn(head, c)) continue;
+
+          const targetCol = state.columns[c];
+          let score = 0;
+          if (targetCol.length > 0) {
+            const top = targetCol[targetCol.length - 1];
+            score = (top.suit === head.suit) ? 100 : 50;
+          } else {
+            // Prefer moving to an empty column only if it actually uncovers a card
+            score = fromIdx > 0 ? 15 : 1;
+          }
+
+          if (score > bestScore) {
+            bestScore = score;
+            bestCol = c;
+          }
+        }
+        return bestCol;
+      }
+
+      function findBestHint() {
+        let bestMove = null;
+        let bestScore = -1;
+
+        for (let fromCol = 0; fromCol < 10; fromCol++) {
+          const col = state.columns[fromCol];
+          if (col.length === 0) continue;
+
+          for (let fromIdx = 0; fromIdx < col.length; fromIdx++) {
+            if (!isMovableRun(fromCol, fromIdx)) continue;
+
+            const head = col[fromIdx];
+            const prev = fromIdx > 0 ? col[fromIdx - 1] : null;
+            const alreadySameSuitLinked = !!(
+              prev && prev.faceUp && prev.suit === head.suit && prev.rank === head.rank + 1
+            );
+            const exposesFaceDown = !!(prev && !prev.faceUp);
+            const clearsColumn = (fromIdx === 0);
+
+            for (let toCol = 0; toCol < 10; toCol++) {
+              if (toCol === fromCol) continue;
+              if (!canDropOnColumn(head, toCol)) continue;
+
+              const targetCol = state.columns[toCol];
+              let score = 0;
+
+              if (targetCol.length === 0) {
+                // Skip pointless shuffle of an entire column to an empty column
+                if (clearsColumn) continue;
+                if (alreadySameSuitLinked) continue;
+                score = exposesFaceDown ? 45 : 20;
+              } else {
+                const targetTop = targetCol[targetCol.length - 1];
+                const sameSuitTarget = (targetTop.suit === head.suit);
+
+                // Avoid breaking an existing same-suit link unless moving onto another same-suit card that frees something
+                if (alreadySameSuitLinked && !sameSuitTarget) continue;
+                if (alreadySameSuitLinked && sameSuitTarget && !exposesFaceDown) continue;
+
+                score = sameSuitTarget ? 110 : 50;
+                if (exposesFaceDown) score += 30;
+                if (clearsColumn) score += 15;
+              }
+
+              if (score > bestScore) {
+                bestScore = score;
+                bestMove = { type: 'move', fromCol, fromIdx, toCol };
+              }
+            }
+          }
+        }
+
+        if (bestMove) return bestMove;
+        if (state.stock.length > 0) return { type: 'stock' };
+        return null;
+      }
+
       function showHint() {
         if (state.isAnimating || state.isAutoFinishing || state.won) return;
         clearHints();
-        const hint = findBestHintMove();
-        if (hint) {
-          const srcColEl = tableauEl.querySelector(`.column[data-col="${hint.fromCol}"]`);
-          const dstColEl = tableauEl.querySelector(`.column[data-col="${hint.toCol}"]`);
-          if (srcColEl) {
-            for (let i = hint.fromIdx; i < state.columns[hint.fromCol].length; i++) {
-              const ce = srcColEl.querySelector(`.card[data-index="${i}"]`);
+        const hint = findBestHint();
+        if (!hint) {
+          showToast('No helpful moves found');
+          Sound.invalid();
+          return;
+        }
+
+        if (hint.type === 'stock') {
+          stockZoneEl.classList.add('hint-stock');
+          showToast('Tap the stock pile to deal 10 cards');
+          Sound.pickup();
+        } else {
+          const srcColDiv = tableauEl.querySelector(`.column[data-col="${hint.fromCol}"]`);
+          const dstColDiv = tableauEl.querySelector(`.column[data-col="${hint.toCol}"]`);
+          if (srcColDiv) {
+            const colLen = state.columns[hint.fromCol].length;
+            for (let i = hint.fromIdx; i < colLen; i++) {
+              const ce = srcColDiv.querySelector(`.card[data-index="${i}"]`);
               if (ce) ce.classList.add('hint-source');
             }
           }
-          if (dstColEl) {
-            if (state.columns[hint.toCol].length === 0) {
-              dstColEl.classList.add('hint-target');
+          if (dstColDiv) {
+            const dstLen = state.columns[hint.toCol].length;
+            if (dstLen === 0) {
+              dstColDiv.classList.add('hint-target');
             } else {
-              const topCe = dstColEl.querySelector(`.card[data-index="${state.columns[hint.toCol].length - 1}"]`);
-              if (topCe) topCe.classList.add('hint-target');
+              const topEl = dstColDiv.querySelector(`.card[data-index="${dstLen - 1}"]`);
+              if (topEl) topEl.classList.add('hint-target');
             }
           }
           Sound.pickup();
-          hintTimer = setTimeout(clearHints, 2200);
-        } else if (state.stock.length > 0) {
-          stockZoneEl.classList.add('hint-stock');
-          showToast('Tap the stock pile to deal more cards');
-          Sound.pickup();
-          hintTimer = setTimeout(clearHints, 2200);
-        } else {
-          showToast('No more moves available');
-          Sound.invalid();
         }
+
+        hintTimer = setTimeout(() => clearHints(), 2600);
       }
 
-      /* ========================================================================
-         AUTO FINISH (Animates Stacking & Sweeping All Remaining Runs)
-         ======================================================================== */
       async function runAutoFinish() {
-        if (state.isAutoFinishing || state.isAnimating || !canAutoFinish()) return;
+        if (state.isAnimating || state.isAutoFinishing || state.won || !canAutoFinish()) return;
         state.isAutoFinishing = true;
-        state.selected = null;
         clearHints();
+        cancelActiveDrag();
+        state.selected = null;
         updateToolbarButtons();
 
-        let safety = 120;
-        while (!state.won && safety-- > 0) {
-          // Find a clean column whose top head can stack onto a matching suit rank+1
-          let chosenMove = null;
-          for (let fromCol = 0; fromCol < 10; fromCol++) {
-            const col = state.columns[fromCol];
-            if (col.length === 0) continue;
-            const head = col[0];
-            for (let toCol = 0; toCol < 10; toCol++) {
-              if (toCol === fromCol) continue;
-              const target = state.columns[toCol];
-              if (target.length === 0) continue;
-              const targetTop = target[target.length - 1];
-              if (targetTop.suit === head.suit && targetTop.rank === head.rank + 1) {
-                chosenMove = { fromCol, fromIdx: 0, toCol };
-                break;
+        try {
+          let safety = 0;
+          while (!state.won && state.isAutoFinishing && safety < 200) {
+            safety++;
+            let moved = false;
+
+            // Find a whole-column stack that fits onto a matching same-suit column
+            for (let fromCol = 0; fromCol < 10 && !moved; fromCol++) {
+              const col = state.columns[fromCol];
+              if (col.length === 0) continue;
+              const head = col[0];
+
+              for (let toCol = 0; toCol < 10; toCol++) {
+                if (toCol === fromCol) continue;
+                const target = state.columns[toCol];
+                if (target.length === 0) continue;
+                const top = target[target.length - 1];
+                if (top.suit === head.suit && top.rank === head.rank + 1) {
+                  await executeMove(fromCol, 0, toCol, { animate: true, recordUndo: false });
+                  moved = true;
+                  break;
+                }
               }
             }
-            if (chosenMove) break;
+
+            if (!moved) break;
           }
-
-          if (!chosenMove) break;
-          await executeMove(chosenMove.fromCol, chosenMove.fromIdx, chosenMove.toCol, { animate: true, recordUndo: false });
-          await new Promise(r => setTimeout(r, 45));
+        } finally {
+          state.isAutoFinishing = false;
+          updateToolbarButtons();
         }
-
-        state.isAutoFinishing = false;
-        updateToolbarButtons();
       }
 
       /* ========================================================================
-         POINTER EVENTS: DRAG-AND-DROP, TAP-TO-FLY & DOUBLE-TAP AUTO-MOVE
+         POINTER DRAG-AND-DROP & ANDROID VISUAL GLITCH SELF-HEALING WATCHDOG
          ======================================================================== */
       let drag = null;
 
-      function getColumnUnderRect(cardLeft, cardWidth) {
-        const cardRight = cardLeft + cardWidth;
+      function clearDropHover() {
+        tableauEl.querySelectorAll('.column.drop-hover').forEach(el => {
+          el.classList.remove('drop-hover');
+        });
+      }
+
+      function cancelActiveDrag() {
+        if (drag) {
+          if (drag.origEls) {
+            for (const el of drag.origEls) {
+              if (el) el.style.visibility = '';
+            }
+          }
+          if (drag.stackEl) {
+            drag.stackEl.remove();
+          }
+          try {
+            if (playfieldEl.hasPointerCapture && playfieldEl.hasPointerCapture(drag.pointerId)) {
+              playfieldEl.releasePointerCapture(drag.pointerId);
+            }
+          } catch (_) {}
+          drag = null;
+        }
+        clearDropHover();
+        if (dragLayerEl.children.length > 0) {
+          dragLayerEl.innerHTML = '';
+        }
+      }
+
+      function healVisualGlitches(force = false) {
+        let needsRerender = false;
+        const now = Date.now();
+
+        // 1. Recover from a drag stuck in mid-air (e.g., interrupted multi-touch or Android WebView drop)
+        if (drag && (force || (now - drag.lastActivity > 4000))) {
+          cancelActiveDrag();
+          needsRerender = true;
+        }
+
+        // 2. Recover from a stalled animation lock
+        if (state.isAnimating && state.animStartedAt && (force || (now - state.animStartedAt > 2600))) {
+          animLayerEl.innerHTML = '';
+          state.isAnimating = false;
+          state.animStartedAt = 0;
+          needsRerender = true;
+        }
+
+        // 3. Clean orphaned floating elements in drag or animation layers
+        if (!drag && dragLayerEl.children.length > 0) {
+          dragLayerEl.innerHTML = '';
+          needsRerender = true;
+        }
+        if (!state.isAnimating && animLayerEl.children.length > 0) {
+          animLayerEl.innerHTML = '';
+          needsRerender = true;
+        }
+
+        // 4. Restore any tableau card stuck hidden while idle
+        if (!drag && !state.isAnimating) {
+          const stuckHidden = tableauEl.querySelectorAll('.card[style*="visibility: hidden"]');
+          if (stuckHidden.length > 0) {
+            stuckHidden.forEach(el => { el.style.visibility = ''; });
+            needsRerender = true;
+          }
+        }
+
+        if (needsRerender) {
+          renderAll();
+        }
+      }
+
+      // Periodic lightweight visual glitch watchdog for lower-spec tablets
+      setInterval(() => healVisualGlitches(false), 1200);
+
+      function findDropTargetColumn(clientX, movingHead) {
         let bestCol = -1;
         let bestOverlap = 0;
-        const colEls = tableauEl.querySelectorAll('.column');
-        colEls.forEach((colEl) => {
-          const r = colEl.getBoundingClientRect();
-          const overlap = Math.min(cardRight, r.right) - Math.max(cardLeft, r.left);
+        const cardLeft = clientX - drag.offsetX;
+        const cardRight = cardLeft + layout.cardW;
+
+        const colDivs = tableauEl.querySelectorAll('.column');
+        colDivs.forEach((colDiv) => {
+          const colIdx = parseInt(colDiv.dataset.col, 10);
+          if (colIdx === drag.fromCol) return;
+          if (!canDropOnColumn(movingHead, colIdx)) return;
+
+          const rect = colDiv.getBoundingClientRect();
+          const overlap = Math.min(cardRight, rect.right) - Math.max(cardLeft, rect.left);
           if (overlap > bestOverlap) {
             bestOverlap = overlap;
-            bestCol = parseInt(colEl.dataset.col, 10);
+            bestCol = colIdx;
           }
         });
-        return bestOverlap > cardWidth * 0.2 ? bestCol : -1;
+
+        return bestOverlap > layout.cardW * 0.18 ? bestCol : -1;
       }
 
       playfieldEl.addEventListener('pointerdown', (e) => {
-        if (state.isAnimating || state.isAutoFinishing || state.won) return;
-        if (e.target.closest('#stock-zone')) return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        healVisualGlitches(false);
+        if (state.isAnimating || state.isAutoFinishing || state.won || drag) return;
 
-        const cardEl = e.target.closest('.card');
+        // Tapping an empty column slot while a source run is selected
         const slotEl = e.target.closest('.column-slot');
-        const colEl  = e.target.closest('.column');
+        if (slotEl && !e.target.closest('.card')) {
+          if (state.selected) {
+            const toCol = parseInt(slotEl.dataset.col, 10);
+            const { col: sCol, index: sIdx } = state.selected;
+            if (sCol !== toCol && canDropOnColumn(state.columns[sCol][sIdx], toCol)) {
+              executeMove(sCol, sIdx, toCol, { animate: true });
+              return;
+            }
+          }
+          return;
+        }
 
-        if (!cardEl && !slotEl && !colEl) {
+        const cardEl = e.target.closest('.card.face-up');
+        if (!cardEl || !tableauEl.contains(cardEl)) {
           if (state.selected) {
             state.selected = null;
             renderAll();
@@ -4961,54 +5357,42 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           return;
         }
 
-        const colIdx = parseInt((cardEl || slotEl || colEl).dataset.col, 10);
-        if (Number.isNaN(colIdx)) return;
+        const fromCol = parseInt(cardEl.dataset.col, 10);
+        const fromIdx = parseInt(cardEl.dataset.index, 10);
+        if (Number.isNaN(fromCol) || Number.isNaN(fromIdx)) return;
 
-        // Clicking an empty column slot while a source is selected -> fly there!
-        if (!cardEl) {
-          if (state.selected && state.selected.col !== colIdx) {
-            const { col: sCol, index: sIdx } = state.selected;
-            executeMove(sCol, sIdx, colIdx, { animate: true });
-          } else if (state.selected) {
-            state.selected = null;
-            renderAll();
-          }
-          return;
-        }
-
-        const cardIdx = parseInt(cardEl.dataset.index, 10);
-        const card = state.columns[colIdx][cardIdx];
-        if (!card || !card.faceUp) return;
-
-        // Prepare potential drag or tap
         const rect = cardEl.getBoundingClientRect();
         drag = {
           pointerId: e.pointerId,
-          fromCol: colIdx,
-          fromIdx: cardIdx,
+          fromCol,
+          fromIdx,
           startX: e.clientX,
           startY: e.clientY,
           offsetX: e.clientX - rect.left,
           offsetY: e.clientY - rect.top,
           isDragging: false,
           stackEl: null,
-          hiddenEls: [],
-          hoverCol: -1
+          origEls: [],
+          hoverCol: -1,
+          lastActivity: Date.now()
         };
 
-        try { playfieldEl.setPointerCapture(e.pointerId); } catch (_) {}
+        try {
+          playfieldEl.setPointerCapture(e.pointerId);
+        } catch (_) {}
       });
 
       playfieldEl.addEventListener('pointermove', (e) => {
         if (!drag || e.pointerId !== drag.pointerId) return;
-
-        const dx = e.clientX - drag.startX;
-        const dy = e.clientY - drag.startY;
+        drag.lastActivity = Date.now();
 
         if (!drag.isDragging) {
+          const dx = e.clientX - drag.startX;
+          const dy = e.clientY - drag.startY;
           if (Math.hypot(dx, dy) < 8) return;
+
           if (!isMovableRun(drag.fromCol, drag.fromIdx)) {
-            drag = null;
+            cancelActiveDrag();
             return;
           }
 
@@ -5016,49 +5400,52 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           drag.isDragging = true;
           clearHints();
           state.selected = null;
-          Sound.pickup();
 
           const colDiv = tableauEl.querySelector(`.column[data-col="${drag.fromCol}"]`);
           const stackEl = document.createElement('div');
           stackEl.className = 'drag-stack';
           stackEl.style.width = `${layout.cardW}px`;
 
+          const colLen = state.columns[drag.fromCol].length;
           const baseTop = layout.colCardTops[drag.fromCol][drag.fromIdx] || 0;
-          const colCards = state.columns[drag.fromCol];
-          for (let i = drag.fromIdx; i < colCards.length; i++) {
-            const orig = colDiv.querySelector(`.card[data-index="${i}"]`);
-            if (orig) {
-              const clone = orig.cloneNode(true);
-              clone.classList.remove('selected');
-              clone.style.top = `${(layout.colCardTops[drag.fromCol][i] || 0) - baseTop}px`;
-              clone.style.left = '0px';
-              clone.style.zIndex = i;
-              stackEl.appendChild(clone);
-              orig.style.visibility = 'hidden';
-              drag.hiddenEls.push(orig);
+
+          for (let i = drag.fromIdx; i < colLen; i++) {
+            const origEl = colDiv ? colDiv.querySelector(`.card[data-index="${i}"]`) : null;
+            const clone = origEl
+              ? origEl.cloneNode(true)
+              : createCardElement(state.columns[drag.fromCol][i], drag.fromCol, i);
+            clone.classList.remove('selected', 'hint-source', 'hint-target');
+            clone.style.top = `${(layout.colCardTops[drag.fromCol][i] || 0) - baseTop}px`;
+            clone.style.left = '0px';
+            clone.style.zIndex = i + 2;
+            stackEl.appendChild(clone);
+
+            if (origEl) {
+              origEl.style.visibility = 'hidden';
+              drag.origEls.push(origEl);
             }
           }
 
+          dragLayerEl.innerHTML = '';
           dragLayerEl.appendChild(stackEl);
           drag.stackEl = stackEl;
+          Sound.pickup();
         }
 
         const x = e.clientX - drag.offsetX;
         const y = e.clientY - drag.offsetY;
-        drag.stackEl.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+        if (drag.stackEl) {
+          drag.stackEl.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+        }
 
-        // Highlight hovered valid drop column
-        const overCol = getColumnUnderRect(x, layout.cardW);
-        if (overCol !== drag.hoverCol) {
-          if (drag.hoverCol !== -1) {
-            const prevEl = tableauEl.querySelector(`.column[data-col="${drag.hoverCol}"]`);
-            if (prevEl) prevEl.classList.remove('drop-hover');
-          }
-          drag.hoverCol = -1;
-          if (overCol !== -1 && overCol !== drag.fromCol && canDropOnColumn(state.columns[drag.fromCol][drag.fromIdx], overCol)) {
-            drag.hoverCol = overCol;
-            const curEl = tableauEl.querySelector(`.column[data-col="${overCol}"]`);
-            if (curEl) curEl.classList.add('drop-hover');
+        const head = state.columns[drag.fromCol][drag.fromIdx];
+        const hoverCol = head ? findDropTargetColumn(e.clientX, head) : -1;
+        if (hoverCol !== drag.hoverCol) {
+          clearDropHover();
+          drag.hoverCol = hoverCol;
+          if (hoverCol !== -1) {
+            const colDiv = tableauEl.querySelector(`.column[data-col="${hoverCol}"]`);
+            if (colDiv) colDiv.classList.add('drop-hover');
           }
         }
       });
@@ -5066,390 +5453,270 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       playfieldEl.addEventListener('pointerup', (e) => {
         if (!drag || e.pointerId !== drag.pointerId) return;
         const d = drag;
-        drag = null;
 
-        try { playfieldEl.releasePointerCapture(e.pointerId); } catch (_) {}
-
-        if (d.isDragging) {
-          const x = e.clientX - d.offsetX;
-          const targetCol = getColumnUnderRect(x, layout.cardW);
-          if (d.stackEl) d.stackEl.remove();
-          tableauEl.querySelectorAll('.column.drop-hover').forEach(el => el.classList.remove('drop-hover'));
-
-          if (targetCol !== -1 && targetCol !== d.fromCol && canDropOnColumn(state.columns[d.fromCol][d.fromIdx], targetCol)) {
-            executeMove(d.fromCol, d.fromIdx, targetCol, { animate: false });
-          } else {
-            for (const el of d.hiddenEls) el.style.visibility = '';
-            Sound.invalid();
-          }
+        if (!d.isDragging) {
+          cancelActiveDrag();
+          handleCardTap(d.fromCol, d.fromIdx);
           return;
         }
 
-        // Handle Tap / Double-Tap
-        handleCardTap(d.fromCol, d.fromIdx);
+        const targetCol = d.hoverCol;
+        cancelActiveDrag();
+
+        if (targetCol !== -1 && targetCol !== d.fromCol) {
+          executeMove(d.fromCol, d.fromIdx, targetCol, { animate: false });
+        } else {
+          Sound.invalid();
+          renderAll();
+        }
       });
 
-      playfieldEl.addEventListener('pointercancel', () => {
-        if (!drag) return;
-        if (drag.stackEl) drag.stackEl.remove();
-        for (const el of drag.hiddenEls) el.style.visibility = '';
-        tableauEl.querySelectorAll('.column.drop-hover').forEach(el => el.classList.remove('drop-hover'));
-        drag = null;
+      playfieldEl.addEventListener('pointercancel', (e) => {
+        if (!drag || e.pointerId !== drag.pointerId) return;
+        cancelActiveDrag();
+        renderAll();
       });
+
+      playfieldEl.addEventListener('lostpointercapture', (e) => {
+        if (!drag || e.pointerId !== drag.pointerId) return;
+        cancelActiveDrag();
+        renderAll();
+      });
+
+      window.addEventListener('blur', () => {
+        cancelActiveDrag();
+        healVisualGlitches(true);
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          cancelActiveDrag();
+        } else {
+          healVisualGlitches(true);
+        }
+      });
+
+      // Responsive Resize & Orientation Change
+      let resizeRaf = null;
+      window.addEventListener('resize', () => {
+        cancelActiveDrag();
+        if (resizeRaf) cancelAnimationFrame(resizeRaf);
+        resizeRaf = requestAnimationFrame(() => {
+          healVisualGlitches(false);
+          recalcLayout();
+          renderAll();
+        });
+      });
+
+      /* ========================================================================
+         TAP-TO-SELECT, TAP-TO-FLY & DOUBLE-TAP AUTO-MOVE
+         ======================================================================== */
+      function shakeCard(colIdx, cardIdx) {
+        const ce = tableauEl.querySelector(`.column[data-col="${colIdx}"] .card[data-index="${cardIdx}"]`);
+        if (ce) {
+          ce.classList.remove('shake-invalid');
+          void ce.offsetWidth;
+          ce.classList.add('shake-invalid');
+        }
+        Sound.invalid();
+      }
 
       function handleCardTap(colIdx, cardIdx) {
         const now = Date.now();
-        const isDoubleTap = (lastTap.col === colIdx && lastTap.index === cardIdx && (now - lastTap.time) < 340);
+        const isDoubleTap = (lastTap.col === colIdx && lastTap.index === cardIdx && (now - lastTap.time) < 360);
         lastTap = { col: colIdx, index: cardIdx, time: now };
 
-        // 1. Double-tap -> auto-fly to best valid target
+        // Double-tap a movable card/run -> fly to best valid destination
         if (isDoubleTap && isMovableRun(colIdx, cardIdx)) {
-          const targetCol = findBestTargetForRun(colIdx, cardIdx);
-          if (targetCol !== -1) {
-            lastTap = { col: -1, index: -1, time: 0 };
-            executeMove(colIdx, cardIdx, targetCol, { animate: true });
-            return;
-          } else {
+          const bestCol = findBestTargetForRun(colIdx, cardIdx);
+          if (bestCol !== -1) {
             state.selected = null;
-            renderAll();
-            Sound.invalid();
+            executeMove(colIdx, cardIdx, bestCol, { animate: true });
             return;
           }
+          shakeCard(colIdx, cardIdx);
+          return;
         }
 
-        // 2. If a source stack is already selected
+        // If a source is already selected
         if (state.selected) {
           const { col: sCol, index: sIdx } = state.selected;
-
-          // Tapping same column deselects (unless tapping a different movable sub-run in the same column)
-          if (sCol === colIdx) {
-            if (sIdx === cardIdx) {
-              state.selected = null;
-              renderAll();
-              return;
-            }
-            if (isMovableRun(colIdx, cardIdx)) {
-              state.selected = { col: colIdx, index: cardIdx };
-              Sound.pickup();
-              renderAll();
-              return;
-            }
+          if (sCol === colIdx && sIdx === cardIdx) {
             state.selected = null;
             renderAll();
             return;
           }
-
-          // Tapping a valid target column -> fly selected cards across!
-          const movingHead = state.columns[sCol][sIdx];
-          if (movingHead && canDropOnColumn(movingHead, colIdx)) {
+          if (sCol !== colIdx && canDropOnColumn(state.columns[sCol][sIdx], colIdx)) {
             executeMove(sCol, sIdx, colIdx, { animate: true });
             return;
           }
-
-          // Otherwise, if the tapped card is itself movable, switch selection to it
+          // Otherwise switch selection if tapped card is movable
           if (isMovableRun(colIdx, cardIdx)) {
             state.selected = { col: colIdx, index: cardIdx };
             Sound.pickup();
             renderAll();
             return;
           }
-
-          // Invalid target feedback
           state.selected = null;
           renderAll();
-          const colDiv = tableauEl.querySelector(`.column[data-col="${colIdx}"]`);
-          const el = colDiv && colDiv.querySelector(`.card[data-index="${cardIdx}"]`);
-          if (el) {
-            el.classList.add('shake-invalid');
-            setTimeout(() => el.classList.remove('shake-invalid'), 320);
-          }
-          Sound.invalid();
+          shakeCard(colIdx, cardIdx);
           return;
         }
 
-        // 3. No source selected yet -> select if movable
+        // No current selection -> select if movable
         if (isMovableRun(colIdx, cardIdx)) {
           state.selected = { col: colIdx, index: cardIdx };
           Sound.pickup();
           renderAll();
         } else {
-          const colDiv = tableauEl.querySelector(`.column[data-col="${colIdx}"]`);
-          const el = colDiv && colDiv.querySelector(`.card[data-index="${cardIdx}"]`);
-          if (el) {
-            el.classList.add('shake-invalid');
-            setTimeout(() => el.classList.remove('shake-invalid'), 320);
-          }
-          Sound.invalid();
+          shakeCard(colIdx, cardIdx);
         }
       }
 
       /* ========================================================================
-         VICTORY BOUNCING CARD WATERFALL CELEBRATION
+         CLASSIC SOLITAIRE VICTORY BOUNCING CARD WATERFALL
          ======================================================================== */
       const victoryCanvas = document.getElementById('victory-canvas');
-      let victoryRafId = null;
-      let victorySpawnTimer = null;
+      let victoryRaf = null;
+
+      function stopVictoryCelebration() {
+        if (victoryRaf) {
+          cancelAnimationFrame(victoryRaf);
+          victoryRaf = null;
+        }
+        victoryCanvas.classList.remove('active');
+        const vctx = victoryCanvas.getContext('2d');
+        if (vctx) vctx.clearRect(0, 0, victoryCanvas.width, victoryCanvas.height);
+      }
 
       function triggerVictory() {
         state.won = true;
-        state.isAutoFinishing = false;
         stopTimer();
+        clearHints();
+        cancelActiveDrag();
         updateToolbarButtons();
+        Sound.win();
 
         winScoreEl.textContent = state.score;
         winMovesEl.textContent = state.moves;
         winTimeEl.textContent = formatTime(state.seconds);
         modalWin.classList.add('open');
 
-        Sound.win();
-        startVictoryCelebration();
-      }
-
-      function startVictoryCelebration() {
-        stopVictoryCelebration();
+        // Start bouncing card waterfall
+        victoryCanvas.width = window.innerWidth;
+        victoryCanvas.height = window.innerHeight;
         victoryCanvas.classList.add('active');
-        const ctx = victoryCanvas.getContext('2d');
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const vctx = victoryCanvas.getContext('2d');
 
-        function resizeCanvas() {
-          victoryCanvas.width = Math.floor(window.innerWidth * dpr);
-          victoryCanvas.height = Math.floor(window.innerHeight * dpr);
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        }
-        resizeCanvas();
-
-        const cw = Math.max(54, Math.min(92, layout.cardW));
+        const cw = Math.max(54, Math.min(96, layout.cardW));
         const ch = Math.round(cw * 1.4);
-        const suitNames = state.suitsCount === 1
-          ? ['spades']
-          : (state.suitsCount === 2 ? ['spades', 'hearts'] : ['spades', 'hearts', 'clubs', 'diamonds']);
+        const suitOrder = state.completed.length ? state.completed : ['spades'];
+        const particles = [];
+        let spawnTimer = 0;
+        let spawnCount = 0;
 
-        const cards = [];
-        const sparkles = [];
-        let launchRank = 13;
-        let launchIdx = 0;
-
-        function spawnBouncingCard() {
-          const suit = suitNames[launchIdx % suitNames.length];
-          const isRed = SUITS[suit].color === 'red';
-          const fromLeft = (launchIdx % 2 === 0);
-          const startX = fromLeft
-            ? 24 + (launchIdx % 4) * 26
-            : window.innerWidth - cw - 24 - (launchIdx % 4) * 26;
-          const startY = window.innerHeight - ch - 76;
-
-          cards.push({
-            x: startX,
-            y: startY,
-            vx: (fromLeft ? 1 : -1) * (3.2 + Math.random() * 4.2),
-            vy: -(11 + Math.random() * 6),
-            rank: RANK_LABELS[launchRank],
-            symbol: SUITS[suit].symbol,
-            color: isRed ? '#c81224' : '#14171d',
-            rot: (Math.random() - 0.5) * 0.25,
-            vrot: (Math.random() - 0.5) * 0.04,
-            trail: []
+        function spawnCard() {
+          const suit = suitOrder[spawnCount % suitOrder.length];
+          const rank = 13 - (spawnCount % 13);
+          spawnCount++;
+          const fromLeft = spawnCount % 2 === 0;
+          particles.push({
+            x: fromLeft ? Math.random() * (victoryCanvas.width * 0.45) : victoryCanvas.width * 0.55 + Math.random() * (victoryCanvas.width * 0.45 - cw),
+            y: Math.random() * (victoryCanvas.height * 0.25),
+            vx: (fromLeft ? 1 : -1) * (2.6 + Math.random() * 4.2),
+            vy: -(2 + Math.random() * 4),
+            suit,
+            rank
           });
+        }
 
-          // Golden celebration sparkles
-          for (let s = 0; s < 5; s++) {
-            sparkles.push({
-              x: startX + cw * 0.5,
-              y: startY + ch * 0.3,
-              vx: (Math.random() - 0.5) * 8,
-              vy: -Math.random() * 9 - 2,
-              size: 2 + Math.random() * 3.5,
-              life: 1,
-              color: Math.random() > 0.35 ? '#fef08a' : '#f59e0b'
-            });
+        function drawMiniCard(p) {
+          vctx.save();
+          vctx.fillStyle = '#ffffff';
+          vctx.strokeStyle = 'rgba(0,0,0,0.28)';
+          vctx.lineWidth = 1.5;
+          vctx.beginPath();
+          const r = 6;
+          vctx.moveTo(p.x + r, p.y);
+          vctx.arcTo(p.x + cw, p.y, p.x + cw, p.y + ch, r);
+          vctx.arcTo(p.x + cw, p.y + ch, p.x, p.y + ch, r);
+          vctx.arcTo(p.x, p.y + ch, p.x, p.y, r);
+          vctx.arcTo(p.x, p.y, p.x + cw, p.y, r);
+          vctx.closePath();
+          vctx.fill();
+          vctx.stroke();
+
+          const col = SUITS[p.suit]?.color === 'red' ? '#c81224' : '#14171d';
+          const sym = SUITS[p.suit]?.symbol || '♠';
+          const lbl = RANK_LABELS[p.rank] || 'A';
+          vctx.fillStyle = col;
+          vctx.font = `bold ${Math.round(cw * 0.28)}px -apple-system, sans-serif`;
+          vctx.fillText(lbl, p.x + 6, p.y + Math.round(cw * 0.30));
+          vctx.font = `${Math.round(cw * 0.26)}px -apple-system, sans-serif`;
+          vctx.fillText(sym, p.x + cw - Math.round(cw * 0.30), p.y + Math.round(cw * 0.30));
+          vctx.font = `${Math.round(cw * 0.56)}px -apple-system, sans-serif`;
+          vctx.textAlign = 'center';
+          vctx.textBaseline = 'middle';
+          vctx.fillText(sym, p.x + cw / 2, p.y + ch * 0.56);
+          vctx.restore();
+        }
+
+        function step() {
+          spawnTimer++;
+          if (spawnTimer % 8 === 0 && spawnCount < 104) {
+            spawnCard();
           }
 
-          launchIdx++;
-          launchRank--;
-          if (launchRank < 1) launchRank = 13;
-        }
+          for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.42;
 
-        function drawMiniCard(x, y, rot, rank, symbol, color, alpha = 1) {
-          ctx.save();
-          ctx.globalAlpha = alpha;
-          ctx.translate(x + cw / 2, y + ch / 2);
-          ctx.rotate(rot);
-          ctx.translate(-cw / 2, -ch / 2);
-
-          ctx.fillStyle = '#ffffff';
-          ctx.strokeStyle = 'rgba(0,0,0,0.28)';
-          ctx.lineWidth = 1.2;
-          ctx.beginPath();
-          ctx.roundRect(0, 0, cw, ch, 7);
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.fillStyle = color;
-          ctx.font = `800 ${Math.round(cw * 0.25)}px -apple-system, sans-serif`;
-          ctx.fillText(rank, 6, Math.round(cw * 0.28));
-          ctx.font = `${Math.round(cw * 0.24)}px serif`;
-          ctx.fillText(symbol, cw - Math.round(cw * 0.28), Math.round(cw * 0.28));
-
-          ctx.font = `${Math.round(cw * 0.52)}px serif`;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(symbol, cw / 2, ch / 2 + 2);
-
-          ctx.restore();
-        }
-
-        spawnBouncingCard();
-        victorySpawnTimer = setInterval(() => {
-          if (cards.length < 36) spawnBouncingCard();
-        }, 210);
-
-        function tick() {
-          const vw = window.innerWidth;
-          const vh = window.innerHeight;
-          ctx.clearRect(0, 0, vw, vh);
-
-          for (let i = cards.length - 1; i >= 0; i--) {
-            const c = cards[i];
-            c.trail.push({ x: c.x, y: c.y, rot: c.rot });
-            if (c.trail.length > 5) c.trail.shift();
-
-            c.vy += 0.48;
-            c.x += c.vx;
-            c.y += c.vy;
-            c.rot += c.vrot;
-
-            // Bounce off bottom floor
-            if (c.y + ch > vh) {
-              c.y = vh - ch;
-              c.vy = -Math.abs(c.vy) * 0.78;
+            if (p.y + ch > victoryCanvas.height) {
+              p.y = victoryCanvas.height - ch;
+              p.vy = -Math.abs(p.vy) * 0.82;
             }
-            // Remove once bounced off left/right edges
-            if (c.x < -cw - 40 || c.x > vw + 40) {
-              cards.splice(i, 1);
-              continue;
-            }
+            drawMiniCard(p);
 
-            // Soft classic solitaire trail
-            for (let t = 0; t < c.trail.length; t++) {
-              const tr = c.trail[t];
-              drawMiniCard(tr.x, tr.y, tr.rot, c.rank, c.symbol, c.color, 0.14 * ((t + 1) / c.trail.length));
+            if (p.x < -cw - 20 || p.x > victoryCanvas.width + 20) {
+              particles.splice(i, 1);
             }
-            drawMiniCard(c.x, c.y, c.rot, c.rank, c.symbol, c.color, 1);
           }
 
-          for (let i = sparkles.length - 1; i >= 0; i--) {
-            const sp = sparkles[i];
-            sp.vy += 0.18;
-            sp.x += sp.vx;
-            sp.y += sp.vy;
-            sp.life -= 0.018;
-            if (sp.life <= 0) {
-              sparkles.splice(i, 1);
-              continue;
-            }
-            ctx.save();
-            ctx.globalAlpha = sp.life;
-            ctx.fillStyle = sp.color;
-            ctx.beginPath();
-            ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
+          if (state.won) {
+            victoryRaf = requestAnimationFrame(step);
           }
-
-          victoryRafId = requestAnimationFrame(tick);
         }
 
-        victoryRafId = requestAnimationFrame(tick);
-      }
-
-      function stopVictoryCelebration() {
-        clearInterval(victorySpawnTimer);
-        victorySpawnTimer = null;
-        if (victoryRafId) {
-          cancelAnimationFrame(victoryRafId);
-          victoryRafId = null;
-        }
-        victoryCanvas.classList.remove('active');
-        const ctx = victoryCanvas.getContext('2d');
-        if (ctx) ctx.clearRect(0, 0, victoryCanvas.width, victoryCanvas.height);
+        spawnCard();
+        victoryRaf = requestAnimationFrame(step);
       }
 
       /* ========================================================================
-         TOOLBAR, MODAL & WINDOW EVENT WIRING
+         GITHUB PAGES ZIP EXPORTER (Zero-Dependency Uncompressed ZIP Builder)
          ======================================================================== */
-      stockZoneEl.addEventListener('click', () => dealFromStock());
-
-      btnHint.addEventListener('click', () => showHint());
-
-      btnAutoFinish.addEventListener('click', () => runAutoFinish());
-
-      // Immediate Undo (no confirmation popup)
-      btnUndo.addEventListener('click', () => {
-        if (state.isAnimating || state.isAutoFinishing || state.won || state.undoStack.length === 0) return;
-        const snap = state.undoStack.pop();
-        restoreSnapshot(snap);
-        Sound.flip();
-      });
-
-      // Undo All (with confirmation modal)
-      btnUndoAll.addEventListener('click', () => {
-        if (state.isAnimating || state.isAutoFinishing || state.won || state.undoStack.length === 0) return;
-        modalUndoAll.classList.add('open');
-      });
-
-      btnCancelUndoAll.addEventListener('click', () => modalUndoAll.classList.remove('open'));
-      btnConfirmUndoAll.addEventListener('click', () => {
-        modalUndoAll.classList.remove('open');
-        if (state.undoStack.length === 0) return;
-        const firstSnap = state.undoStack[0];
-        state.undoStack = [];
-        restoreSnapshot(firstSnap);
-        Sound.deal();
-      });
-
-      // Start New Game Modal (Suit difficulty selectable ONLY here)
-      function syncNewDiffSelectionUI() {
-        newDiffOptions.querySelectorAll('.diff-option-btn').forEach(btn => {
-          const val = parseInt(btn.dataset.pickSuits, 10);
-          btn.classList.toggle('selected-mode', val === state.pendingSuitsCount);
-        });
+      function dataUrlToUint8Array(dataUrl) {
+        const base64 = dataUrl.split(',')[1] || '';
+        const bin = atob(base64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) {
+          bytes[i] = bin.charCodeAt(i);
+        }
+        return bytes;
       }
 
-      btnNew.addEventListener('click', () => {
-        state.pendingSuitsCount = state.suitsCount;
-        syncNewDiffSelectionUI();
-        modalNew.classList.add('open');
-      });
-
-      newDiffOptions.addEventListener('click', (e) => {
-        const btn = e.target.closest('.diff-option-btn');
-        if (!btn) return;
-        state.pendingSuitsCount = parseInt(btn.dataset.pickSuits, 10);
-        syncNewDiffSelectionUI();
-      });
-
-      btnCancelNew.addEventListener('click', () => modalNew.classList.remove('open'));
-      btnStartNew.addEventListener('click', () => startNewGame(state.pendingSuitsCount));
-
-      /* ========================================================================
-         PURE-JS GITHUB PAGES ZIP EXPORTER (Zero External Dependencies)
-         Packages index.html, README.md, assets/card_back.jpg & all 12 court cards
-         ======================================================================== */
-      const btnExportZip = document.getElementById('btn-export-zip');
-
-      function makeCrc32Table() {
-        const table = new Uint32Array(256);
+      const CRC32_TABLE = (() => {
+        const tbl = new Uint32Array(256);
         for (let n = 0; n < 256; n++) {
           let c = n;
           for (let k = 0; k < 8; k++) {
             c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
           }
-          table[n] = c >>> 0;
+          tbl[n] = c >>> 0;
         }
-        return table;
-      }
-
-      const CRC32_TABLE = makeCrc32Table();
+        return tbl;
+      })();
 
       function crc32(bytes) {
         let crc = 0xFFFFFFFF;
@@ -5459,56 +5726,47 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         return (crc ^ 0xFFFFFFFF) >>> 0;
       }
 
-      function dataUrlToBytes(dataUrl) {
-        const base64 = dataUrl.split(',')[1] || '';
-        const bin = atob(base64);
-        const bytes = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        return bytes;
-      }
-
       function buildZipBlob(files) {
-        const encoder = new TextEncoder();
+        const enc = new TextEncoder();
         const localParts = [];
         const centralParts = [];
         let offset = 0;
 
-        for (const file of files) {
-          const nameBytes = encoder.encode(file.name);
-          const dataBytes = file.bytes;
-          const checksum = crc32(dataBytes);
+        for (const f of files) {
+          const nameBytes = enc.encode(f.name);
+          const dataBytes = (f.data instanceof Uint8Array) ? f.data : enc.encode(String(f.data));
+          const crc = crc32(dataBytes);
+          const size = dataBytes.length;
 
-          // Local file header (30 bytes + filename)
-          const lh = new ArrayBuffer(30 + nameBytes.length);
-          const lv = new DataView(lh);
-          lv.setUint32(0, 0x04034B50, true);
+          const local = new Uint8Array(30 + nameBytes.length);
+          const lv = new DataView(local.buffer);
+          lv.setUint32(0, 0x04034b50, true);
           lv.setUint16(4, 20, true);
-          lv.setUint16(6, 0x0800, true);
+          lv.setUint16(6, 0, true);
           lv.setUint16(8, 0, true);
           lv.setUint16(10, 0, true);
-          lv.setUint16(12, 0x5921, true);
-          lv.setUint32(14, checksum, true);
-          lv.setUint32(18, dataBytes.length, true);
-          lv.setUint32(22, dataBytes.length, true);
+          lv.setUint16(12, 0, true);
+          lv.setUint32(14, crc, true);
+          lv.setUint32(18, size, true);
+          lv.setUint32(22, size, true);
           lv.setUint16(26, nameBytes.length, true);
           lv.setUint16(28, 0, true);
-          new Uint8Array(lh, 30).set(nameBytes);
+          local.set(nameBytes, 30);
 
-          localParts.push(new Uint8Array(lh), dataBytes);
+          localParts.push(local, dataBytes);
 
-          // Central directory header (46 bytes + filename)
-          const ch = new ArrayBuffer(46 + nameBytes.length);
-          const cv = new DataView(ch);
-          cv.setUint32(0, 0x02014B50, true);
+          const central = new Uint8Array(46 + nameBytes.length);
+          const cv = new DataView(central.buffer);
+          cv.setUint32(0, 0x02014b50, true);
           cv.setUint16(4, 20, true);
           cv.setUint16(6, 20, true);
-          cv.setUint16(8, 0x0800, true);
+          cv.setUint16(8, 0, true);
           cv.setUint16(10, 0, true);
           cv.setUint16(12, 0, true);
-          cv.setUint16(14, 0x5921, true);
-          cv.setUint32(16, checksum, true);
-          cv.setUint32(20, dataBytes.length, true);
-          cv.setUint32(24, dataBytes.length, true);
+          cv.setUint16(14, 0, true);
+          cv.setUint32(16, crc, true);
+          cv.setUint32(20, size, true);
+          cv.setUint32(24, size, true);
           cv.setUint16(28, nameBytes.length, true);
           cv.setUint16(30, 0, true);
           cv.setUint16(32, 0, true);
@@ -5516,172 +5774,158 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           cv.setUint16(36, 0, true);
           cv.setUint32(38, 0, true);
           cv.setUint32(42, offset, true);
-          new Uint8Array(ch, 46).set(nameBytes);
+          central.set(nameBytes, 46);
 
-          centralParts.push(new Uint8Array(ch));
-          offset += 30 + nameBytes.length + dataBytes.length;
+          centralParts.push(central);
+          offset += local.length + dataBytes.length;
         }
 
-        let cdSize = 0;
-        for (const p of centralParts) cdSize += p.length;
-
-        // End of central directory record (22 bytes)
-        const eocd = new ArrayBuffer(22);
-        const ev = new DataView(eocd);
-        ev.setUint32(0, 0x06054B50, true);
+        const centralSize = centralParts.reduce((s, p) => s + p.length, 0);
+        const eocd = new Uint8Array(22);
+        const ev = new DataView(eocd.buffer);
+        ev.setUint32(0, 0x06054b50, true);
         ev.setUint16(4, 0, true);
         ev.setUint16(6, 0, true);
         ev.setUint16(8, files.length, true);
         ev.setUint16(10, files.length, true);
-        ev.setUint32(12, cdSize, true);
+        ev.setUint32(12, centralSize, true);
         ev.setUint32(16, offset, true);
         ev.setUint16(20, 0, true);
 
-        return new Blob([...localParts, ...centralParts, new Uint8Array(eocd)], { type: 'application/zip' });
+        return new Blob([...localParts, ...centralParts, eocd], { type: 'application/zip' });
       }
 
-      function buildCleanExportHtml() {
-        const clone = document.documentElement.cloneNode(true);
-        clone.removeAttribute('style');
-        const dynStyle = clone.querySelector('#dynamic-card-back-style');
-        if (dynStyle) dynStyle.textContent = '';
-        const exportWrap = clone.querySelector('#export-zip-wrap');
+      function exportGitHubPagesZip() {
+        showToast('Building GitHub Pages ZIP…');
+        const files = [];
+
+        // Serialize a clean copy of index.html without the export button or runtime inline styles
+        const docClone = document.documentElement.cloneNode(true);
+        const exportWrap = docClone.querySelector('#export-zip-wrap');
         if (exportWrap) exportWrap.remove();
-        clone.querySelectorAll('.modal-backdrop.open').forEach(el => el.classList.remove('open'));
-        ['#tableau', '#stock-zone', '#completed-zone', '#drag-layer', '#anim-layer'].forEach(sel => {
-          const el = clone.querySelector(sel);
-          if (el) el.innerHTML = '';
+        const dynStyle = docClone.querySelector('#dynamic-card-back-style');
+        if (dynStyle) dynStyle.textContent = '';
+        docClone.removeAttribute('style');
+        const cleanHtml = '<!DOCTYPE html>\n' + docClone.outerHTML;
+        files.push({ name: 'index.html', data: cleanHtml });
+
+        files.push({
+          name: 'README.md',
+          data: `# Herta's Spider Solitaire\n\nA tablet-friendly HTML5 Spider Solitaire game featuring large, easy-to-read cards, custom dachshund card backs, realistic card sounds, and smooth touch controls.\n\nPlay online: ${LIVE_SITE_URL}\n`
         });
-        const toast = clone.querySelector('#toast');
-        if (toast) {
-          toast.classList.remove('show');
-          toast.textContent = '';
+
+        const cardBackFallback = getBuiltInOption4CardBack();
+        if (cardBackFallback) {
+          files.push({
+            name: 'assets/card_back.jpg',
+            data: dataUrlToUint8Array(cardBackFallback)
+          });
         }
-        return '<!DOCTYPE html>\n' + clone.outerHTML;
+
+        const suitNames = ['spades', 'hearts', 'clubs', 'diamonds'];
+        const courtRanks = [
+          { rank: 11, label: 'J' },
+          { rank: 12, label: 'Q' },
+          { rank: 13, label: 'K' }
+        ];
+        for (const suit of suitNames) {
+          for (const { rank, label } of courtRanks) {
+            const url = renderMasterpieceCourtCard(rank, suit);
+            files.push({
+              name: `assets/cards/${suit}_${label}.jpg`,
+              data: dataUrlToUint8Array(url)
+            });
+          }
+        }
+
+        const blob = buildZipBlob(files);
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'spider-solitaire-github.zip';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+          URL.revokeObjectURL(a.href);
+          a.remove();
+        }, 1500);
+        showToast('Downloaded spider-solitaire-github.zip');
       }
 
-      if (btnExportZip) {
-        btnExportZip.addEventListener('click', () => {
-          const origLabel = btnExportZip.textContent;
-          btnExportZip.disabled = true;
-          btnExportZip.textContent = 'Building ZIP (All 4 Suits)...';
+      /* ========================================================================
+         TOOLBAR, STOCK & MODAL EVENT LISTENERS
+         ======================================================================== */
+      stockZoneEl.addEventListener('click', () => dealFromStock());
 
-          setTimeout(() => {
-            try {
-              const encoder = new TextEncoder();
-              const files = [];
-
-              // 1. Clean index.html (with export button stripped out for your relative)
-              files.push({
-                name: 'index.html',
-                bytes: encoder.encode(buildCleanExportHtml())
-              });
-
-              // 2. README.md
-              const readmeText = [
-                "# Herta's Spider Solitaire",
-                '',
-                'A tablet-friendly HTML5 Spider Solitaire game featuring large, easy-to-read cards, custom dachshund card backs, realistic card sounds, and smooth touch controls.',
-                '',
-                '## Play Online',
-                LIVE_SITE_URL,
-                '',
-                '## Assets',
-                '- `assets/card_back.webp` — Custom dachshund card back (also supports `.jpg` or `.png`).',
-                '- `assets/cards/{suit}_{J|Q|K}.webp` — Picture card fronts for Spades, Hearts, Clubs, and Diamonds (also supports `.jpg` or `.png`).',
-                ''
-              ].join('\n');
-              files.push({
-                name: 'README.md',
-                bytes: encoder.encode(readmeText)
-              });
-
-              // 3. Card Back
-              files.push({
-                name: 'assets/card_back.jpg',
-                bytes: dataUrlToBytes(builtInOption4DataUrl)
-              });
-
-              // 4. All 12 Picture Cards across all 4 suits
-              const suits = ['spades', 'hearts', 'clubs', 'diamonds'];
-              const ranks = [
-                { rank: 11, label: 'J' },
-                { rank: 12, label: 'Q' },
-                { rank: 13, label: 'K' }
-              ];
-              for (const suit of suits) {
-                for (const { rank, label } of ranks) {
-                  const dataUrl = renderMasterpieceCourtCard(rank, suit);
-                  files.push({
-                    name: `assets/cards/${suit}_${label}.jpg`,
-                    bytes: dataUrlToBytes(dataUrl)
-                  });
-                }
-              }
-
-              const zipBlob = buildZipBlob(files);
-              const url = URL.createObjectURL(zipBlob);
-              const a = document.createElement('a');
-              a.href = url;
-              a.download = 'spider-solitaire-github.zip';
-              document.body.appendChild(a);
-              a.click();
-              a.remove();
-              setTimeout(() => URL.revokeObjectURL(url), 4000);
-              showToast('Downloaded spider-solitaire-github.zip!');
-            } catch (err) {
-              console.error(err);
-              showToast('Could not generate ZIP in this browser');
-            } finally {
-              btnExportZip.disabled = false;
-              btnExportZip.textContent = origLabel;
-            }
-          }, 30);
-        });
-      }
-
-      btnWinPlayAgain.addEventListener('click', () => {
+      btnNew.addEventListener('click', () => {
         state.pendingSuitsCount = state.suitsCount;
-        syncNewDiffSelectionUI();
-        modalWin.classList.remove('open');
+        newDiffOptions.querySelectorAll('.diff-option-btn').forEach(btn => {
+          btn.classList.toggle('selected-mode', parseInt(btn.dataset.pickSuits, 10) === state.pendingSuitsCount);
+        });
         modalNew.classList.add('open');
       });
 
-      // Close modals on backdrop tap
-      [modalNew, modalUndoAll].filter(Boolean).forEach(modal => {
-        modal.addEventListener('click', (e) => {
-          if (e.target === modal) modal.classList.remove('open');
+      newDiffOptions.addEventListener('click', (e) => {
+        const btn = e.target.closest('.diff-option-btn');
+        if (!btn) return;
+        state.pendingSuitsCount = parseInt(btn.dataset.pickSuits, 10);
+        newDiffOptions.querySelectorAll('.diff-option-btn').forEach(b => {
+          b.classList.toggle('selected-mode', b === btn);
         });
       });
 
-      // Sound Toggle
+      btnCancelNew.addEventListener('click', () => modalNew.classList.remove('open'));
+      btnStartNew.addEventListener('click', () => startNewGame(state.pendingSuitsCount));
+
+      const btnExportZip = document.getElementById('btn-export-zip');
+      if (btnExportZip) {
+        btnExportZip.addEventListener('click', () => exportGitHubPagesZip());
+      }
+
+      btnHint.addEventListener('click', () => showHint());
+      btnAutoFinish.addEventListener('click', () => runAutoFinish());
+
+      btnUndo.addEventListener('click', () => {
+        if (state.isAnimating || state.isAutoFinishing || state.undoStack.length === 0) return;
+        restoreSnapshot(state.undoStack.pop());
+        Sound.flip();
+      });
+
+      btnUndoAll.addEventListener('click', () => {
+        if (state.isAnimating || state.isAutoFinishing || state.undoStack.length === 0) return;
+        modalUndoAll.classList.add('open');
+      });
+
+      btnCancelUndoAll.addEventListener('click', () => modalUndoAll.classList.remove('open'));
+      btnConfirmUndoAll.addEventListener('click', () => {
+        modalUndoAll.classList.remove('open');
+        if (state.undoStack.length === 0) return;
+        const initialSnap = state.undoStack[0];
+        state.undoStack = [];
+        restoreSnapshot(initialSnap);
+        Sound.flip();
+        showToast('Reverted to initial deal');
+      });
+
+      btnWinPlayAgain.addEventListener('click', () => startNewGame(state.suitsCount));
+
       btnSound.addEventListener('click', () => {
         const on = Sound.toggle();
         iconSoundOn.style.display = on ? '' : 'none';
         iconSoundOff.style.display = on ? 'none' : '';
-        if (on) Sound.pickup();
+        showToast(on ? 'Sound On' : 'Sound Off');
       });
 
-      // Fullscreen Toggle
       btnFullscreen.addEventListener('click', () => {
-        const doc = document;
-        if (!doc.fullscreenElement && !doc.webkitFullscreenElement) {
-          const el = doc.documentElement;
-          if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
-          else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.().catch(() => {});
         } else {
-          if (doc.exitFullscreen) doc.exitFullscreen().catch(() => {});
-          else if (doc.webkitExitFullscreen) doc.webkitExitFullscreen();
+          document.exitFullscreen?.().catch(() => {});
         }
       });
 
-      // Responsive Resize & Orientation Change
-      let resizeRaf = null;
-      window.addEventListener('resize', () => {
-        if (resizeRaf) cancelAnimationFrame(resizeRaf);
-        resizeRaf = requestAnimationFrame(() => {
-          recalcLayout();
-          renderAll();
+      [modalNew, modalUndoAll].filter(Boolean).forEach((m) => {
+        m.addEventListener('click', (e) => {
+          if (e.target === m) m.classList.remove('open');
         });
       });
 
